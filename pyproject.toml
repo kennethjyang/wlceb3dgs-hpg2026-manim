@@ -7,7 +7,11 @@ authors = [
     { name = "Kenneth Yang", email = "kjy@is88.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "manim>=0.22.1",
+    "manim-slides[pyside6-full]>=5.7.1",
+    "manim-themes",
+]
 
 [project.scripts]
 wlceb3dgs-hpg2026-manim = "wlceb3dgs_hpg2026_manim:main"
@@ -15,3 +19,13 @@ wlceb3dgs-hpg2026-manim = "wlceb3dgs_hpg2026_manim:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "go-task-bin>=3.55.0",
+    "pyrefly>=1.5.3",
+    "ruff>=0.17.8",
+]
+
+[tool.uv.sources]
+manim-themes = { git = "https://github.com/kennethjyang/manim-themes.git" }
