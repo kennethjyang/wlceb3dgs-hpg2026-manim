@@ -7,7 +7,7 @@ Defines the opening HPG presentation, its visual behavior, and its reproducible 
 ## ADDED Requirements
 
 ### Requirement: Opening slide content
-The opening presentation SHALL reproduce the source title slide and the second slide’s three-line message.
+The opening presentation SHALL reproduce the source title slide and the second slide’s three-line message, with text emphasis as specified by the `Slide typography` requirement.
 
 #### Scenario: Title slide content
 - **WHEN** the intro presentation is opened
@@ -20,6 +20,17 @@ The opening presentation SHALL reproduce the source title slide and the second s
 #### Scenario: Title slide layout
 - **WHEN** the intro presentation is opened
 - **THEN** the title, authors, and affiliations are horizontally centered and positioned below the top of the frame, above the logo row, as in the source slides
+
+### Requirement: Slide typography
+The opening slides SHALL use the source slides’ text emphasis: centered, regular-weight title lines; on the second slide a regular, a bold, and an italic line. On the title slide, only the first author’s name SHALL be bold.
+
+#### Scenario: Title slide emphasis
+- **WHEN** the title slide is viewed
+- **THEN** both title lines are centered and regular weight, and only "Kenneth J. Yang" is bold in the authors line
+
+#### Scenario: Second slide emphasis
+- **WHEN** the second slide is viewed
+- **THEN** "3DGS is important" is regular, "We made rendering faster" is bold, and "Without changing the output." is italic
 
 ### Requirement: Black-on-white light theme
 The opening slides SHALL use the Karma Light HC color theme with a white background and black foreground text and logos.

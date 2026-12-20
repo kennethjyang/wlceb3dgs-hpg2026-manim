@@ -26,3 +26,8 @@
 ## 5. Revision: black-on-white theme
 
 - [x] 5.1 Replace the GitHub Light Default theme with Karma Light HC (white background, black foreground); verify both slides render black-on-white at 1080p, Ruff and Pyrefly pass, and the integration checks (incremental build, ignore rules) still hold.
+
+## 6. Revision: typography and typst dependency
+
+- [x] 6.1 Center the title lines, bold only the first author’s name on the title slide, and apply the source emphasis on the second slide (regular, bold, italic); verify both 1080p slides render correctly and Ruff/Pyrefly pass.
+- [x] 6.2 Record the `typst` dependency addition in the planning artifacts and confirm the render pipeline still uses built-in Manim `Text` objects.

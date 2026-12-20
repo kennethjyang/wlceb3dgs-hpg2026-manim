@@ -4,7 +4,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from manim import DOWN, LEFT, RIGHT, UP, FadeIn, Group, ImageMobject, Text, VGroup
+from manim import (
+    BOLD,
+    DOWN,
+    ITALIC,
+    LEFT,
+    RIGHT,
+    UP,
+    FadeIn,
+    Group,
+    ImageMobject,
+    Text,
+    VGroup,
+)
 from manim_slides import Slide
 from manim_themes import apply_theme
 
@@ -26,13 +38,14 @@ class intro(Slide):
             themes_dir=INTRO_MEDIA_DIR / "themes",
         )
 
-        title = Text(
-            "Warp-Level Culling for Efficient Blending\nin 3D Gaussian Splatting",
-            font_size=38,
-        )
+        title = VGroup(
+            Text("Warp-Level Culling for Efficient Blending", font_size=38),
+            Text("in 3D Gaussian Splatting", font_size=38),
+        ).arrange(DOWN, buff=0.4)
         authors = Text(
             "Kenneth J. Yang¹, George Drettakis²,³, Gilbert Bernstein¹",
             font_size=24,
+            t2w={"Kenneth J. Yang": BOLD},
         )
         affiliations = Text(
             "University of Washington¹, Inria², Université Côte d’Azur³",
@@ -61,8 +74,8 @@ class intro(Slide):
 
         second_lines = VGroup(
             Text("3DGS is important", font_size=44),
-            Text("We made rendering faster", font_size=36),
-            Text("Without changing the output.", font_size=36),
+            Text("We made rendering faster", font_size=36, weight=BOLD),
+            Text("Without changing the output.", font_size=36, slant=ITALIC),
         ).arrange(DOWN, buff=0.55)
         second_lines.move_to(UP * 0.5)
         slide_number = Text("2", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)

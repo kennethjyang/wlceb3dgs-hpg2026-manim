@@ -30,6 +30,8 @@ A custom push animation is unnecessary because the requested built-in `wipe()` a
 
 Apply `apply_theme(self, "Karma Light HC")` before constructing presentation objects so the theme sets the background and default text color; the name must match the upstream iTerm2 scheme filename exactly. Karma Light HC keeps the primary background white and the text black: manim_themes maps the scheme's Ansi 7 color (which it renders black, `#2e2c30`) to manim's `WHITE` and the `Text` default, whereas GitHub Light Default's Ansi 7 (`#59636e`) renders text grey. Use Manim `Text` objects for all textual content and `ImageMobject` for the four source logos.
 
+Text emphasis follows the source deck: the two title lines are centered regular `Text` objects arranged in a `VGroup` (manim’s `Text` has no paragraph-alignment parameter), the authors line is regular with `t2w={"Kenneth J. Yang": BOLD}` so only the presenter’s name is bold, and the second slide’s lines are regular, `weight=BOLD`, and `slant=ITALIC`. The project also declares the `typst` Python dependency (added by the maintainer for future typesetting work); the current render pipeline does not use it — manim’s Pango-backed `Text` objects already provide the weight, slant, and caching the slides need.
+
 Copy the four images embedded in the source ODP into descriptive files under `assets/`, such as `assets/hpg.png`, `assets/uw.png`, `assets/inria.png`, and `assets/universite-cote-dazur.png`. Resolve asset paths from the repository root using the scene file location, never from the sibling directory. This keeps rendering independent of the reference folder.
 
 ### Render and build layout
