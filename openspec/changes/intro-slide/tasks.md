@@ -16,3 +16,9 @@
 - [x] 3.1 Add `Taskfile.yml` with a source-sensitive intro build using `-q h` and `media/intro`, followed by a default always-run non-fullscreen presentation command; verify with `uv run task --list` and inspection of the resulting task commands.
 - [x] 3.2 Verify incremental behavior with consecutive default-task invocations: an unchanged source must reuse the build while still opening the player, and a source change must rebuild the intro before playback.
 - [x] 3.3 Verify build isolation and repository independence: confirm intro outputs stay under `media/intro` and `slides/files/intro`, no scene or task references the sibling directory, and generated paths remain ignored; run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pyrefly check`.
+
+## 4. Revision: theme and title layout
+
+- [ ] 4.1 Switch the theme to `GitHub Light Default` and verify both slides render with the new palette; verify the scene passes Ruff and Pyrefly.
+- [ ] 4.2 Center the title, authors, and affiliations and move them down above the logo row as in the reference slides; verify a 1080p render visually matches the reference layout.
+- [ ] 4.3 Re-run integration checks: Taskfile incremental behavior, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyrefly check`, and ignore rules.

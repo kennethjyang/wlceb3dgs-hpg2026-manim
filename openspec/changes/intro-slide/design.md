@@ -22,13 +22,13 @@ The project has Manim Community Edition, Manim Slides, and the iTerm2 theme plug
 
 ### Scene and transition
 
-Use one `intro` Manim Slides scene with two slide sections. Keep the title text, authors, affiliations, and four logos in the outgoing group. Call `next_slide()` and then `self.wipe(title_group, second_group, direction=LEFT)` so the installed Manim Slides `wipe()` supplies the frame-sized transition. Add the `2` indicator only with the second slide; do not add a title-slide number.
+Use one `intro` Manim Slides scene with two slide sections. Keep the title text, authors, affiliations, and four logos in the outgoing group. Center the title, authors, and affiliations horizontally and place the block in the upper-middle region of the frame, above the logo row, matching the source deck's composition. Call `next_slide()` and then `self.wipe(title_group, second_group, direction=LEFT)` so the installed Manim Slides `wipe()` supplies the frame-sized transition. Add the `2` indicator only with the second slide; do not add a title-slide number.
 
 A custom push animation is unnecessary because the requested built-in `wipe()` already provides the behavior.
 
 ### Theme, text, and assets
 
-Apply `apply_theme(self, "Monokai Pro Light")` before constructing presentation objects so the theme sets the background and default text color. Use Manim `Text` objects for all textual content and `ImageMobject` for the four source logos.
+Apply `apply_theme(self, "GitHub Light Default")` before constructing presentation objects so the theme sets the background and default text color; the name must match the upstream iTerm2 scheme filename exactly. Use Manim `Text` objects for all textual content and `ImageMobject` for the four source logos.
 
 Copy the four images embedded in the source ODP into descriptive files under `assets/`, such as `assets/hpg.png`, `assets/uw.png`, `assets/inria.png`, and `assets/universite-cote-dazur.png`. Resolve asset paths from the repository root using the scene file location, never from the sibling directory. This keeps rendering independent of the reference folder.
 

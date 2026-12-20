@@ -17,12 +17,16 @@ The opening presentation SHALL reproduce the source title slide and the second s
 - **WHEN** the second slide is reached
 - **THEN** it contains “3DGS is important”, “We made rendering faster”, and “Without changing the output.”
 
-### Requirement: Monokai Pro Light theme
-The opening slides SHALL use the Monokai Pro Light color theme with readable text and logos on the light background.
+#### Scenario: Title slide layout
+- **WHEN** the intro presentation is opened
+- **THEN** the title, authors, and affiliations are horizontally centered and positioned below the top of the frame, above the logo row, as in the source slides
+
+### Requirement: GitHub Light theme
+The opening slides SHALL use the GitHub Light Default color theme with readable text and logos on the light background.
 
 #### Scenario: Themed presentation
 - **WHEN** the intro presentation is rendered
-- **THEN** both slides use the Monokai Pro Light background and foreground palette
+- **THEN** both slides use the GitHub Light Default background and foreground palette
 
 ### Requirement: Wipe transition
 The transition from the title slide to the second slide SHALL be a wipe that moves the outgoing and incoming content across the frame.
