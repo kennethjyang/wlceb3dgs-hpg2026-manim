@@ -115,7 +115,9 @@ def build_bar_chart(
     for i, method in enumerate(METHODS):
         center = (i + 0.5) * slot
         label = Text(method, font_size=24).rotate(45 * m.DEGREES)
-        label.move_to((center + 0.4, -0.85, 0))
+        # Anchor the text's tail (its upper-right end) at the bar base so
+        # the label hangs down-left instead of drifting right of the bar.
+        label.move_to((center, -0.12, 0), aligned_edge=UP + RIGHT)
         category_labels.add(label)
         x_ticks.add(
             Line(
