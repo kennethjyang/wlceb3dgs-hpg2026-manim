@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from manim import (
+    BLACK,
     BOLD,
     DOWN,
     ITALIC,
@@ -13,8 +14,10 @@ from manim import (
     UP,
     Group,
     ImageMobject,
+    Rectangle,
     Text,
     VGroup,
+    config,
 )
 from manim_slides import Slide
 from manim_themes import apply_theme
@@ -25,12 +28,12 @@ INTRO_MEDIA_DIR = REPO_ROOT / "media" / "intro"
 
 
 class intro(Slide):
-    """Present the source title slide and its three-line follow-up."""
+    """Present the title slide, its three-line follow-up, and a black transition."""
 
     flush_cache = True
 
     def construct(self) -> None:
-        """Build the two slides and wipe between them."""
+        """Build the opening slides and the black transition, wiping between them."""
         apply_theme(
             self,
             "Karma Light HC",
@@ -86,3 +89,18 @@ class intro(Slide):
         self.wait()
         self.next_slide()
         self.wipe(title_group, second_group, direction=LEFT)
+        # auto_next on the black slide: when its video ends the player
+        # hard-cuts to the agenda automatically, so the agenda text draws
+        # in without a key press.
+        self.next_slide(auto_next=True)
+        # Full-frame black rectangle, slightly oversized so the frame-edge
+        # rasterization seam stays hidden. Wiping it in keeps the final
+        # frame fully black (design D1).
+        black_slide = Rectangle(
+            width=config.frame_width + 0.1,
+            height=config.frame_height + 0.1,
+            fill_color=BLACK,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(second_group, black_slide, direction=LEFT)
