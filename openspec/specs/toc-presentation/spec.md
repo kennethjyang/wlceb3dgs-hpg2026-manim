@@ -85,8 +85,9 @@ intermediate files.
 
 ### Requirement: Incremental build and deck playback
 The default build-and-play command SHALL skip an up-to-date agenda rebuild, rebuild
-when its source changes, and present the opening presentation followed by the agenda
-presentation.
+when its source changes, and present the opening presentation, the agenda presentation
+and the results presentation in order. It SHALL accept a 1-based slide number that
+starts playback at that slide.
 
 #### Scenario: Unchanged source
 - **WHEN** the default command is run again without an agenda source change
@@ -96,9 +97,27 @@ presentation.
 - **WHEN** the agenda source changes
 - **THEN** the agenda presentation is rebuilt before the deck is presented
 
+#### Scenario: Start at a slide
+- **WHEN** the default command is given a slide number
+- **THEN** playback starts at that slide instead of the first one
+
 ### Requirement: Agenda text entrance
 The first agenda slide SHALL draw in its title and three agenda items after the hard cut rather than appearing fully formed.
 
 #### Scenario: Text drawn after cut
 - **WHEN** the first agenda slide is reached after the hard cut
 - **THEN** the title and three agenda items draw in on the black background
+
+### Requirement: Agenda closing white-page transition
+After the section arrow is drawn in on the second agenda slide, the scene SHALL wait at a
+slide boundary for the presenter. The slide after that boundary pushes the agenda content
+off to a full-frame white page and SHALL auto-advance when its video ends, hard-cutting to
+the first results slide so that its title draws in without interaction.
+
+#### Scenario: Presenter-controlled boundary
+- **WHEN** the second agenda slide finishes drawing its arrow
+- **THEN** playback waits for the presenter before any white page appears
+
+#### Scenario: Auto-advance into results
+- **WHEN** the white-page slide finishes playing
+- **THEN** the player advances automatically to the first results slide and its title draws in without further interaction
