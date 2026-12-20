@@ -61,13 +61,11 @@ applied theme's primary blue. The first agenda slide SHALL have no arrow.
 - **THEN** a block arrow in the theme's primary blue is drawn in beside the first item, pointing left at "How much faster?"
 
 ### Requirement: Hard cut from the opening slides
-Advancing from the last opening slide to the first agenda slide SHALL be a hard cut:
-no transition animation at the boundary and no entrance animation on the first
-agenda slide.
+Advancing from the black transitional slide to the first agenda slide SHALL be a hard cut with no transition animation at the boundary, triggered automatically when the black transitional slide finishes playing.
 
 #### Scenario: Boundary playback
-- **WHEN** the presenter advances from the opening slides into the agenda presentation
-- **THEN** the agenda content is fully present on the first agenda slide with no wipe, fade, or other entrance animation
+- **WHEN** the black transitional slide finishes playing
+- **THEN** the hard cut reveals the first agenda slide without a wipe or fade, and its title and items draw in without further interaction
 
 ### Requirement: 1080p rendering
 The agenda presentation SHALL be rendered at 1920×1080 resolution.
@@ -97,3 +95,10 @@ presentation.
 #### Scenario: Changed source
 - **WHEN** the agenda source changes
 - **THEN** the agenda presentation is rebuilt before the deck is presented
+
+### Requirement: Agenda text entrance
+The first agenda slide SHALL draw in its title and three agenda items after the hard cut rather than appearing fully formed.
+
+#### Scenario: Text drawn after cut
+- **WHEN** the first agenda slide is reached after the hard cut
+- **THEN** the title and three agenda items draw in on the black background

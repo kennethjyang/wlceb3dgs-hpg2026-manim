@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import manim as m
-from manim import DOWN, LEFT, RIGHT, UP, ManimColor, Polygon, Text, VGroup
+from manim import DOWN, LEFT, RIGHT, UP, Line, ManimColor, Polygon, Text, VGroup
 from manim_slides import Slide
 from manim_themes import apply_theme, load_iterm2_theme
 from manim_themes.manim_theme import convert_colors_to_manim_colors
@@ -31,12 +31,14 @@ AGENDA_ITEMS = (
 class AgendaGroup(NamedTuple):
     """The mobjects of one agenda slide plus handles for animation."""
 
-    group: VGroup
-    """All slide content, ready to be added to the scene."""
-    number: Text
-    """The bottom-right slide number, transformed on later agenda slides."""
+    title: Text
+    """The slide title at the top edge."""
     items: VGroup
     """The three numbered agenda items, left-aligned below the title."""
+    number: Text
+    """The bottom-right slide number, transformed on later agenda slides."""
+    rule: Line
+    """The full-width footer rule along the bottom edge."""
     arrow: Polygon | None
     """Block arrow pointing at an item, when the builder was asked for one."""
 
@@ -100,7 +102,7 @@ def build_agenda(
         :func:`apply_inverted_theme`.
     :param arrow_target: optional index into :data:`AGENDA_ITEMS`; when
         given, a block arrow pointing at that item is included.
-    :return: the slide's mobjects, grouped for animation.
+    :return: the slide's mobjects with handles for animation.
     """
     title = Text("In this talk…", font_size=56, color=foreground)
     items = VGroup(
@@ -122,23 +124,21 @@ def build_agenda(
     items.to_edge(LEFT, buff=0.9)
 
     arrow = None if arrow_target is None else block_arrow(items[arrow_target])
-    group = VGroup(title, items, number, rule)
-    if arrow is not None:
-        group.add(arrow)
-    return AgendaGroup(group, number, items, arrow)
+    return AgendaGroup(title, items, number, rule, arrow)
 
 
 class toc(Slide):
     """Present the agenda slides with the inverted palette."""
 
     def construct(self) -> None:
-        """Show the number-3 agenda statically, then morph it into slide 4."""
+        """Draw the number-3 agenda in after the hard cut, then morph into slide 4."""
         foreground = apply_inverted_theme(self)
         agenda = build_agenda(3, foreground)
-        self.add(agenda.group)
-        # manim-slides drops slide boundaries with no animations, so hold
-        # briefly to make the static agenda a real first slide (design D6).
-        self.wait()
+        # The hard cut from the intro's black slide lands on the static
+        # chrome; only the title and items draw in (design D3). The Write
+        # animations also keep this first slide from being dropped.
+        self.add(agenda.number, agenda.rule)
+        self.play(m.Write(agenda.title), m.Write(agenda.items))
         self.next_slide()
 
         number_4 = Text("4", font_size=28, color=foreground).move_to(agenda.number)
