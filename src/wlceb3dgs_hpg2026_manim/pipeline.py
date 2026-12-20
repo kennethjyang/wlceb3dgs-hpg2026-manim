@@ -144,9 +144,12 @@ class pipeline(Slide):
     """Present the pipeline-runtime slide with sequential draw-ins."""
 
     def construct(self) -> None:
-        """Draw the blocks in from left to right as the progress build."""
+        """Fade the chrome in, then draw the blocks left to right as progress."""
         foreground, label_color = apply_pipeline_theme(self)
         slide = build_pipeline(foreground, label_color)
-        self.add(slide.title, slide.caption, slide.number)
+        # Fade the chrome in after the hard cut from the recap's white page:
+        # frame 0 is the same white, so the cut is invisible and the text
+        # eases in instead of popping.
+        self.play(m.FadeIn(slide.title, slide.caption, slide.number))
         for block in slide.blocks:
             self.play(DrawBorderThenFill(block, run_time=BLOCK_RUN_TIME))

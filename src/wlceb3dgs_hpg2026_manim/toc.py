@@ -162,3 +162,41 @@ class toc(Slide):
             white_page,
             direction=LEFT,
         )
+
+
+class toc_how_did_we_know(Slide):
+    """Re-show the agenda after the results to re-mark the talk section.
+
+    Reproduces reference slide 7 on the inverted palette: the number-7 agenda
+    with the block arrow on the second item, held fully formed - the audience
+    has already seen this slide - then wiped to the white page that hands the
+    deck over to the pipeline module.
+    """
+
+    def construct(self) -> None:
+        """Hold the static agenda, then wipe it to a white page that
+        auto-advances into the pipeline presentation."""
+        foreground = apply_inverted_theme(self)
+        agenda = build_agenda(7, foreground, arrow_target=1)
+        assert agenda.arrow is not None  # arrow_target=1 always builds one
+        content = VGroup(
+            agenda.title, agenda.items, agenda.number, agenda.rule, agenda.arrow
+        )
+        # Fade in after the hard cut from the black card: frame 0 is the
+        # same pure black, so the cut is invisible and the agenda eases in
+        # instead of popping. The wait() then holds the formed slide for
+        # the presenter.
+        self.play(m.FadeIn(content))
+        self.wait()
+        self.next_slide(auto_next=True)
+
+        # The white page auto-advances: when its video ends the player
+        # hard-cuts to the pipeline module's first slide.
+        white_page = m.Rectangle(
+            width=m.config.frame_width + 0.1,
+            height=m.config.frame_height + 0.1,
+            fill_color=foreground,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(content, white_page, direction=LEFT)

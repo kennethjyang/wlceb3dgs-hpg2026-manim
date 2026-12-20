@@ -182,7 +182,7 @@ class results(Slide):
     """Present the FPS comparison, then the bit-identical proof."""
 
     def construct(self) -> None:
-        """Animate the two charts in three phases, then wipe to slide 6."""
+        """Animate the two charts, wipe to slide 6, and close on a black card."""
         apply_theme(self, THEME_NAME, themes_dir=RESULTS_MEDIA_DIR / "themes")
         palette = convert_colors_to_manim_colors(
             load_iterm2_theme(THEME_NAME, themes_dir=RESULTS_MEDIA_DIR / "themes")
@@ -271,3 +271,17 @@ class results(Slide):
 
         self.wipe(slide_5, slide_6, direction=LEFT)
         self.wait()
+        self.next_slide(auto_next=True)
+
+        # Full-frame black card - the inverted agenda palette's background -
+        # slightly oversized so the frame-edge rasterization seam stays
+        # hidden. Wiping it in keeps the final frame fully black, hiding the
+        # cut into the agenda-return slide.
+        black_card = Rectangle(
+            width=m.config.frame_width + 0.1,
+            height=m.config.frame_height + 0.1,
+            fill_color=palette["Foreground Color"],
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(slide_6, black_card, direction=LEFT)
