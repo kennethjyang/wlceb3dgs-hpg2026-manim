@@ -86,6 +86,11 @@ Scene and presentation modules should live under `src/wlceb3dgs_hpg2026_manim/` 
 
 For development the sibling directory `~/Documents/WLCEB3DGS Paper Assets` contains the original source presentation we are rebuilding.
 
+### 2.3 Design rules
+
+- Put slide numbers in the bottom right.
+- Use theme colors instead of the reference presentation colors.
+
 ---
 
 ## 3. Python Conventions
