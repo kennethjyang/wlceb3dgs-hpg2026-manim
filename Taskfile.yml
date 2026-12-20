@@ -2,10 +2,10 @@ version: '3'
 
 tasks:
   default:
-    desc: Build and present the intro slides
-    deps: [intro-build]
+    desc: Build and present the deck (intro, then agenda)
+    deps: [intro-build, toc-build]
     cmds:
-      - uv run manim-slides present intro
+      - uv run manim-slides present intro toc
 
   intro-build:
     desc: Render the intro slides incrementally
@@ -30,3 +30,23 @@ tasks:
         not Path(path).is_file() for path in paths))'
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/intro.py intro -q h --media_dir media/intro
+
+  toc-build:
+    desc: Render the agenda slides incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/toc.py
+    generates:
+      - slides/toc.json
+      - slides/files/toc/*.mp4
+      - media/toc/videos/toc/1080p60/toc.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/toc.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/toc.py toc -q h --media_dir media/toc
