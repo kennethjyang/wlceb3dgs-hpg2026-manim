@@ -1,0 +1,32 @@
+version: '3'
+
+tasks:
+  default:
+    desc: Build and present the intro slides
+    deps: [intro-build]
+    cmds:
+      - uv run manim-slides present intro
+
+  intro-build:
+    desc: Render the intro slides incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/intro.py
+      - assets/hpg.png
+      - assets/uw.png
+      - assets/inria.png
+      - assets/universite-cote-dazur.png
+    generates:
+      - slides/intro.json
+      - slides/files/intro/*.mp4
+      - media/intro/videos/intro/1080p60/intro.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/intro.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/intro.py intro -q h --media_dir media/intro

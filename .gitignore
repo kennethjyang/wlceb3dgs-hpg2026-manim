@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Manim and Manim Slides generated files
+media/
+slides/
+.task/
