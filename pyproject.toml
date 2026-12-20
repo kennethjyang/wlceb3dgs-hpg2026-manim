@@ -11,6 +11,7 @@ dependencies = [
     "manim>=0.22.1",
     "manim-slides[pyside6-full]>=5.7.1",
     "manim-themes",
+    "typst>=0.15.2",
 ]
 
 [project.scripts]

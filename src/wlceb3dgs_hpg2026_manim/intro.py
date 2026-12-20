@@ -22,7 +22,7 @@ class intro(Slide):
         """Build the two slides and wipe between them."""
         apply_theme(
             self,
-            "Monokai Pro Light",
+            "Karma Light HC",
             themes_dir=INTRO_MEDIA_DIR / "themes",
         )
 
@@ -38,8 +38,9 @@ class intro(Slide):
             "University of Washington¹, Inria², Université Côte d’Azur³",
             font_size=22,
         )
-        title_text = VGroup(title, authors, affiliations).arrange(DOWN, buff=0.35)
-        title_text.to_edge(UP, buff=0.55)
+        authors_affiliations = VGroup(authors, affiliations).arrange(DOWN, buff=0.3)
+        title_text = VGroup(title, authors_affiliations).arrange(DOWN, buff=1.0)
+        title_text.move_to(UP * 0.1)
 
         logos = Group(
             *(

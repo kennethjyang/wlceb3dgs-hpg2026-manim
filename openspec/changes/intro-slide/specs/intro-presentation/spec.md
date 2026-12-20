@@ -21,12 +21,12 @@ The opening presentation SHALL reproduce the source title slide and the second s
 - **WHEN** the intro presentation is opened
 - **THEN** the title, authors, and affiliations are horizontally centered and positioned below the top of the frame, above the logo row, as in the source slides
 
-### Requirement: GitHub Light theme
-The opening slides SHALL use the GitHub Light Default color theme with readable text and logos on the light background.
+### Requirement: Black-on-white light theme
+The opening slides SHALL use the Karma Light HC color theme with a white background and black foreground text and logos.
 
 #### Scenario: Themed presentation
 - **WHEN** the intro presentation is rendered
-- **THEN** both slides use the GitHub Light Default background and foreground palette
+- **THEN** both slides use the Karma Light HC white background and black foreground palette
 
 ### Requirement: Wipe transition
 The transition from the title slide to the second slide SHALL be a wipe that moves the outgoing and incoming content across the frame.

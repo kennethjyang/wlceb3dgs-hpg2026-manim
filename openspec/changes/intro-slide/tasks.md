@@ -19,6 +19,10 @@
 
 ## 4. Revision: theme and title layout
 
-- [ ] 4.1 Switch the theme to `GitHub Light Default` and verify both slides render with the new palette; verify the scene passes Ruff and Pyrefly.
-- [ ] 4.2 Center the title, authors, and affiliations and move them down above the logo row as in the reference slides; verify a 1080p render visually matches the reference layout.
-- [ ] 4.3 Re-run integration checks: Taskfile incremental behavior, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyrefly check`, and ignore rules.
+- [x] 4.1 Switch the theme to `GitHub Light Default` and verify both slides render with the new palette; verify the scene passes Ruff and Pyrefly.
+- [x] 4.2 Center the title, authors, and affiliations and move them down above the logo row as in the reference slides; verify a 1080p render visually matches the reference layout.
+- [x] 4.3 Re-run integration checks: Taskfile incremental behavior, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyrefly check`, and ignore rules.
+
+## 5. Revision: black-on-white theme
+
+- [x] 5.1 Replace the GitHub Light Default theme with Karma Light HC (white background, black foreground); verify both slides render black-on-white at 1080p, Ruff and Pyrefly pass, and the integration checks (incremental build, ignore rules) still hold.

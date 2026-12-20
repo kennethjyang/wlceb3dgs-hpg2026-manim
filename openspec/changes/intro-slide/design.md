@@ -8,7 +8,7 @@ The project has Manim Community Edition, Manim Slides, and the iTerm2 theme plug
 
 **Goals:**
 
-- Provide a two-slide `intro` presentation with the source content, Monokai Pro Light theme, wipe transition, and requested numbering.
+- Provide a two-slide `intro` presentation with the source content, Karma Light HC theme, wipe transition, and requested numbering.
 - Render at 1080p and provide a default incremental build-and-play workflow.
 - Isolate different scenes’ intermediate files so their builds can run concurrently.
 - Keep all required images and other runtime assets inside this repository.
@@ -28,7 +28,7 @@ A custom push animation is unnecessary because the requested built-in `wipe()` a
 
 ### Theme, text, and assets
 
-Apply `apply_theme(self, "GitHub Light Default")` before constructing presentation objects so the theme sets the background and default text color; the name must match the upstream iTerm2 scheme filename exactly. Use Manim `Text` objects for all textual content and `ImageMobject` for the four source logos.
+Apply `apply_theme(self, "Karma Light HC")` before constructing presentation objects so the theme sets the background and default text color; the name must match the upstream iTerm2 scheme filename exactly. Karma Light HC keeps the primary background white and the text black: manim_themes maps the scheme's Ansi 7 color (which it renders black, `#2e2c30`) to manim's `WHITE` and the `Text` default, whereas GitHub Light Default's Ansi 7 (`#59636e`) renders text grey. Use Manim `Text` objects for all textual content and `ImageMobject` for the four source logos.
 
 Copy the four images embedded in the source ODP into descriptive files under `assets/`, such as `assets/hpg.png`, `assets/uw.png`, `assets/inria.png`, and `assets/universite-cote-dazur.png`. Resolve asset paths from the repository root using the scene file location, never from the sibling directory. This keeps rendering independent of the reference folder.
 
