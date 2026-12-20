@@ -131,7 +131,9 @@ class toc(Slide):
     """Present the agenda slides with the inverted palette."""
 
     def construct(self) -> None:
-        """Draw the number-3 agenda in after the hard cut, then morph into slide 4."""
+        """Draw the number-3 agenda in after the hard cut, morph into slide 4,
+        then - once the presenter advances - push the agenda off to a white
+        page that auto-advances into the results module."""
         foreground = apply_inverted_theme(self)
         agenda = build_agenda(3, foreground)
         # The hard cut from the intro's black slide lands on the static
@@ -144,3 +146,19 @@ class toc(Slide):
         number_4 = Text("4", font_size=28, color=foreground).move_to(agenda.number)
         arrow = block_arrow(agenda.items[0])
         self.play(m.Transform(agenda.number, number_4), m.DrawBorderThenFill(arrow))
+        self.next_slide(auto_next=True)
+
+        # The white page auto-advances: when its video ends the player
+        # hard-cuts to the results module's first slide, title and all.
+        white_page = m.Rectangle(
+            width=m.config.frame_width + 0.1,
+            height=m.config.frame_height + 0.1,
+            fill_color=foreground,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(
+            VGroup(agenda.title, agenda.items, agenda.number, agenda.rule, arrow),
+            white_page,
+            direction=LEFT,
+        )

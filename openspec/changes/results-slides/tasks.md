@@ -40,6 +40,16 @@
   intermediate frames from the `media/results` video (axes before bars, bars
   before arrows); verify against pages 5-6 of the reference PDF
 
+## 5. Transition and playback refinements
+
+- [x] 5.1 Wait at a presenter-controlled boundary after slide 4's arrow,
+  push the agenda off to a white page that auto-advances into the results
+  module, and draw in slide 5's title as the module's first animation
+- [x] 5.2 Grow each bar on its own baseline-anchored animation instead of
+  scaling the bar group as a unit
+- [x] 5.3 Present intro, toc and results from the default task, starting at
+  a given 1-based slide number via its `START` variable
+ 
 ## Workflow follow-up
 
 - Archive the change after implementation and review are complete.

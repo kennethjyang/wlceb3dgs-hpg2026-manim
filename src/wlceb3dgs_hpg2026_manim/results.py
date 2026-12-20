@@ -28,6 +28,7 @@ from manim import (
     Rectangle,
     Text,
     VGroup,
+    Write,
 )
 from manim_slides import Slide
 from manim_themes import apply_theme, load_iterm2_theme
@@ -206,10 +207,15 @@ class results(Slide):
         # Phase 1: axes in. Phase 2: bars grow from the x-axis. Phase 3:
         # arrow and percentages drawn in. Both charts together per phase.
         self.add(number_5)
-        self.play(FadeIn(title_5), FadeIn(chart_4090.axes), FadeIn(chart_2070.axes))
+        # Slide 5 opens on the hard cut from the agenda's white page: the
+        # title draws in first, then the chart phases follow.
+        self.play(Write(title_5))
+        self.play(FadeIn(chart_4090.axes), FadeIn(chart_2070.axes))
+        # Each bar grows on its own baseline-anchored animation; the group
+        # is never scaled as a unit. Both charts stay synchronized.
         self.play(
-            GrowFromEdge(chart_4090.bars, DOWN),
-            GrowFromEdge(chart_2070.bars, DOWN),
+            *(GrowFromEdge(bar, DOWN) for bar in chart_4090.bars),
+            *(GrowFromEdge(bar, DOWN) for bar in chart_2070.bars),
         )
         self.play(
             DrawBorderThenFill(chart_4090.annotations[1]),

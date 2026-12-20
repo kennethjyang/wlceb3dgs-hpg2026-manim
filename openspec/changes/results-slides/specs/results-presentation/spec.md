@@ -39,17 +39,19 @@ constants (Ours versus Faster-GS), not transcribed separately.
 
 ### Requirement: Sequential chart animation within one slide
 
-The two charts SHALL animate in three sequential phases within a single
-slide: axes (ticks, gridlines, axis lines, category labels, subtitles)
-first; then all bars growing up from the x-axis; then the arrows and
-percentage labels drawn in. Both charts SHALL animate together within each
-phase, and no next-slide boundary SHALL occur inside the slide.
+The slide SHALL draw in its title first, then animate the two charts in
+three sequential phases: axes (ticks, gridlines, axis lines, category
+labels, subtitles); then all bars growing up from the x-axis, each bar on
+its own baseline-anchored animation rather than a group scale; then the
+arrows and percentage labels drawn in. Both charts SHALL animate together
+within each phase, and no next-slide boundary SHALL occur inside the slide.
 
 #### Scenario: Phase order
 
 - **WHEN** the slide plays
-- **THEN** axes appear, then bars grow, then arrows and percentages appear,
-  in that order, with both charts synchronized at every phase
+- **THEN** the title draws in, then axes appear, then the bars grow
+  individually, then arrows and percentages appear, in that order, with
+  both charts synchronized at every phase
 
 ### Requirement: Theme-derived chart colors
 
@@ -104,11 +106,18 @@ corner, consistent with the existing intro and agenda modules.
 
 A go-task named `results-build` SHALL render the results module with
 manim-slides into `slides/results.json` and `media/results/`, skipping the
-render when outputs are up to date. The default present task SHALL remain
-unchanged.
+render when outputs are up to date. The default present task SHALL present
+the opening, agenda and results presentations in order, and SHALL accept a
+1-based slide number that starts playback at that slide.
 
 #### Scenario: Incremental render
 
 - **WHEN** the task runs with unchanged sources
 - **THEN** the manifest and per-slide videos exist and a subsequent run
   skips the render step
+
+#### Scenario: Start at a slide
+
+- **WHEN** the default task is given the slide number 5
+- **THEN** playback starts at slide 5, passed to manim-slides as its
+  0-based slide index

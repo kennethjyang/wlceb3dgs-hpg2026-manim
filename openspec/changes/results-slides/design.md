@@ -81,7 +81,22 @@ bottom-left placement.
 
 `src/wlceb3dgs_hpg2026_manim/results.py`, class `results`. Taskfile task
 `results-build` mirrors `toc-build` (`media/results`, `slides/results.json`).
-Default `present` stays `intro toc`.
+`present` covers intro and toc here; deck-wide playback is updated in D7.
+
+### D7: Slide 4 to 5 choreography
+
+The arrow draw ends slide 4; a presenter-controlled boundary follows, then
+a white-page slide (the theme's background color) pushes the agenda off and
+auto-advances via `next_slide(auto_next=True)` into the results module,
+whose first slide draws its title before the chart phases. The default
+playback task therefore presents `intro toc results` and takes a 1-based
+slide number (`START`), passed to manim-slides as `--sasn N-1`.
+
+### D8: Per-bar bar growth
+
+Phase 2 gives every bar its own baseline-anchored `GrowFromEdge`, so bars
+keep full width while growing; the bar group is never scaled as a unit.
+Both charts still play their ten animations in one synchronized play.
 
 ## Risks / Trade-offs
 

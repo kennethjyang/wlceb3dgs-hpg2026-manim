@@ -2,10 +2,12 @@ version: '3'
 
 tasks:
   default:
-    desc: Build and present the deck (intro, then agenda)
-    deps: [intro-build, toc-build]
+    desc: Build and present the deck; e.g. "task default START=5" starts at slide 5
+    deps: [intro-build, toc-build, results-build]
     cmds:
-      - uv run manim-slides present intro toc
+      - >-
+        uv run manim-slides present intro toc results
+        {{if .START}}--sasn {{sub (int .START) 1}}{{end}}
 
   intro-build:
     desc: Render the intro slides incrementally

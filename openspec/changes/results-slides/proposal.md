@@ -29,7 +29,11 @@ slides are the next module to recreate.
   (primary blue for the baseline bars, secondary green for the Ours bar,
   arrow and percentages) instead of hardcoded hex values.
 - New Taskfile task `results-build` rendering the module incrementally,
-  mirroring `toc-build`. The default `present` task is unchanged.
+  mirroring `toc-build`. The default task now presents intro, toc and
+  results in order and accepts a 1-based slide number to start playback at.
+- A closing transition for the agenda: after slide 4's arrow the presenter
+  advances to a white page that auto-advances into the results module,
+  where slide 5's title draws in first.
 
 ## Capabilities
 
@@ -41,7 +45,9 @@ slides are the next module to recreate.
 
 ### Modified Capabilities
 
-None - the `intro-presentation` and `toc-presentation` specs are untouched.
+- `toc-presentation`: the agenda ends with a presenter-controlled boundary
+  and a white-page slide that auto-advances into the results module; the
+  default playback task now includes results and accepts a start slide.
 
 ## Impact
 
@@ -49,5 +55,6 @@ None - the `intro-presentation` and `toc-presentation` specs are untouched.
   `assets/`.
 - `Taskfile.yml` gains a `results-build` task; new `media/results/` render
   output and `slides/results.json` manifest.
-- No dependency changes; no changes to existing modules or to the deck
-  playback order.
+- No dependency changes; the agenda module gains the closing transition
+  and the default playback task gains the results module and a
+  start-slide option.
