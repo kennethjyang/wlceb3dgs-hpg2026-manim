@@ -3,9 +3,9 @@ version: '3'
 tasks:
   default:
     desc: Build and present the deck
-    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build]
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build]
     cmds:
-      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline
+      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline blend
 
   intro-build:
     desc: Render the intro slides incrementally
@@ -111,3 +111,25 @@ tasks:
         not Path(path).is_file() for path in paths))'
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/pipeline.py pipeline -q h --media_dir media/pipeline
+
+  blend-build:
+    desc: Render the blend-kernel slides incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/blend.py
+      - assets/blend_tile.png
+      - assets/blend_region.png
+    generates:
+      - slides/blend.json
+      - slides/files/blend/*.mp4
+      - media/blend/videos/blend/1080p60/blend.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/blend.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/blend.py blend -q h --media_dir media/blend
