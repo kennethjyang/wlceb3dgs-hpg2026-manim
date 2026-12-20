@@ -3,10 +3,10 @@ version: '3'
 tasks:
   default:
     desc: Build and present the deck; e.g. "task default START=5" starts at slide 5
-    deps: [intro-build, toc-build, results-build]
+    deps: [intro-build, toc-build, results-build, pipeline-build]
     cmds:
       - >-
-        uv run manim-slides present intro toc results
+        uv run manim-slides present intro toc results pipeline
         {{if .START}}--sasn {{sub (int .START) 1}}{{end}}
 
   intro-build:
@@ -73,3 +73,23 @@ tasks:
         not Path(path).is_file() for path in paths))'
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/results.py results -q h --media_dir media/results
+
+  pipeline-build:
+    desc: Render the pipeline-runtime slide incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/pipeline.py
+    generates:
+      - slides/pipeline.json
+      - slides/files/pipeline/*.mp4
+      - media/pipeline/videos/pipeline/1080p60/pipeline.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/pipeline.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/pipeline.py pipeline -q h --media_dir media/pipeline
