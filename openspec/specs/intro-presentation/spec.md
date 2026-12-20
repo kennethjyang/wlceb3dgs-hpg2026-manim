@@ -91,3 +91,12 @@ Generated intermediate media folders and generated slide-file folders SHALL be e
 #### Scenario: Generated files after a build
 - **WHEN** a slide build has completed
 - **THEN** its intermediate media and slide-file outputs are not reported as untracked source files
+
+### Requirement: Title slide entrance
+The first opening slide SHALL appear fully formed with no entrance animation,
+holding until the presenter advances.
+
+#### Scenario: Title slide appearance
+- **WHEN** the intro presentation is opened
+- **THEN** the title slide content is fully present with no fade, wipe, or
+  other entrance animation

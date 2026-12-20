@@ -1,0 +1,99 @@
+# toc-presentation Specification
+
+## Purpose
+
+Defines the agenda ("In this talk…") slides of the HPG presentation, their inverted
+section-contrast palette, section-marker arrow behavior, and their build and
+playback workflow.
+
+## Requirements
+
+### Requirement: Agenda slide content
+The agenda presentation SHALL reproduce the source agenda slides: a centered title
+"In this talk…" and three left-aligned numbered items "1. How much faster?",
+"2. How did we know we could do that?", and "3. What did we do?".
+
+#### Scenario: First agenda slide content
+- **WHEN** the first agenda slide is reached
+- **THEN** it shows the title and the three numbered items listed above, with no section arrow
+
+#### Scenario: Second agenda slide content
+- **WHEN** the second agenda slide is reached
+- **THEN** it shows the same title and the same three numbered items as the first agenda slide
+
+### Requirement: Agenda slide layout
+The agenda slides SHALL place the title horizontally centered near the top of the
+frame, the numbered items left-aligned below it with generous vertical spacing, and
+a thin horizontal rule spanning the full bottom edge of the frame.
+
+#### Scenario: Source-faithful layout
+- **WHEN** an agenda slide is viewed
+- **THEN** its title is centered at the top, its items are left-aligned below, and a thin rule runs across the bottom edge, as in the source slides
+
+### Requirement: Inverted dark palette
+The agenda slides SHALL invert the applied theme's foreground and background colors
+on purpose for contrast: a black background with white foreground text, against the
+white-background light palette of the opening slides.
+
+#### Scenario: Contrast against the opening slides
+- **WHEN** the agenda presentation is rendered
+- **THEN** both agenda slides use a black background and white text, the inverse of the opening slides' palette
+
+### Requirement: Slide numbering
+The first agenda slide SHALL display `3` and the second agenda slide SHALL display
+`4`, both in the bottom-right corner, matching the corner the opening slides use.
+
+#### Scenario: Agenda slide numbers
+- **WHEN** the agenda presentation is viewed
+- **THEN** the first agenda slide shows `3` and the second shows `4`, each in the bottom-right corner
+
+### Requirement: Section marker arrow
+The second agenda slide SHALL display a filled block arrow pointing at the first
+item ("How much faster?"), drawn in after that slide appears, colored with the
+applied theme's primary blue. The first agenda slide SHALL have no arrow.
+
+#### Scenario: Arrow absent on first agenda slide
+- **WHEN** the first agenda slide is reached
+- **THEN** no arrow appears anywhere on the slide
+
+#### Scenario: Arrow drawn on second agenda slide
+- **WHEN** the second agenda slide is reached
+- **THEN** a block arrow in the theme's primary blue is drawn in beside the first item, pointing left at "How much faster?"
+
+### Requirement: Hard cut from the opening slides
+Advancing from the last opening slide to the first agenda slide SHALL be a hard cut:
+no transition animation at the boundary and no entrance animation on the first
+agenda slide.
+
+#### Scenario: Boundary playback
+- **WHEN** the presenter advances from the opening slides into the agenda presentation
+- **THEN** the agenda content is fully present on the first agenda slide with no wipe, fade, or other entrance animation
+
+### Requirement: 1080p rendering
+The agenda presentation SHALL be rendered at 1920×1080 resolution.
+
+#### Scenario: High-quality render
+- **WHEN** the agenda presentation is built
+- **THEN** its rendered slides are 1920×1080
+
+### Requirement: Isolated scene builds
+The agenda scene SHALL use its own intermediate build folder, separate from the
+opening slides', so the two scenes can be built concurrently without sharing
+intermediate files.
+
+#### Scenario: Parallel scene builds
+- **WHEN** the agenda scene and the opening scene are built concurrently
+- **THEN** each scene writes only to its own intermediate folder
+
+### Requirement: Incremental build and deck playback
+The default build-and-play command SHALL skip an up-to-date agenda rebuild, rebuild
+when its source changes, and present the opening presentation followed by the agenda
+presentation.
+
+#### Scenario: Unchanged source
+- **WHEN** the default command is run again without an agenda source change
+- **THEN** the existing agenda build is reused and the deck opens at the opening presentation
+
+#### Scenario: Changed source
+- **WHEN** the agenda source changes
+- **THEN** the agenda presentation is rebuilt before the deck is presented
