@@ -11,7 +11,6 @@ from manim import (
     LEFT,
     RIGHT,
     UP,
-    FadeIn,
     Group,
     ImageMobject,
     Text,
@@ -81,6 +80,9 @@ class intro(Slide):
         slide_number = Text("2", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)
         second_group = VGroup(second_lines, slide_number)
 
-        self.play(FadeIn(title_group))
+        # manim-slides drops slide boundaries with no animations, so hold
+        # briefly to make the static title slide a real first slide.
+        self.add(title_group)
+        self.wait()
         self.next_slide()
         self.wipe(title_group, second_group, direction=LEFT)
