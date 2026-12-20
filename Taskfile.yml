@@ -50,3 +50,24 @@ tasks:
         not Path(path).is_file() for path in paths))'
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/toc.py toc -q h --media_dir media/toc
+
+  results-build:
+    desc: Render the results slides incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/results.py
+      - assets/bicycle.png
+    generates:
+      - slides/results.json
+      - slides/files/results/*.mp4
+      - media/results/videos/results/1080p60/results.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/results.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/results.py results -q h --media_dir media/results
