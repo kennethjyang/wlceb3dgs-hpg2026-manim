@@ -1,0 +1,86 @@
+"""Opening slides for the HPG 2026 presentation."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from manim import (
+    BOLD,
+    DOWN,
+    ITALIC,
+    LEFT,
+    RIGHT,
+    UP,
+    FadeIn,
+    Group,
+    ImageMobject,
+    Text,
+    VGroup,
+)
+from manim_slides import Slide
+from manim_themes import apply_theme
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+ASSETS_DIR = REPO_ROOT / "assets"
+INTRO_MEDIA_DIR = REPO_ROOT / "media" / "intro"
+
+
+class intro(Slide):
+    """Present the source title slide and its three-line follow-up."""
+
+    flush_cache = True
+
+    def construct(self) -> None:
+        """Build the two slides and wipe between them."""
+        apply_theme(
+            self,
+            "Karma Light HC",
+            themes_dir=INTRO_MEDIA_DIR / "themes",
+        )
+
+        title = VGroup(
+            Text("Warp-Level Culling for Efficient Blending", font_size=38),
+            Text("in 3D Gaussian Splatting", font_size=38),
+        ).arrange(DOWN, buff=0.4)
+        authors = Text(
+            "Kenneth J. Yang¹, George Drettakis²,³, Gilbert Bernstein¹",
+            font_size=24,
+            t2w={"Kenneth J. Yang": BOLD},
+        )
+        affiliations = Text(
+            "University of Washington¹, Inria², Université Côte d’Azur³",
+            font_size=22,
+        )
+        authors_affiliations = VGroup(authors, affiliations).arrange(DOWN, buff=0.3)
+        title_text = VGroup(title, authors_affiliations).arrange(DOWN, buff=1.0)
+        title_text.move_to(UP * 0.1)
+
+        logos = Group(
+            *(
+                ImageMobject(str(ASSETS_DIR / filename))
+                for filename in (
+                    "hpg.png",
+                    "uw.png",
+                    "inria.png",
+                    "universite-cote-dazur.png",
+                )
+            )
+        )
+        for logo in logos:
+            logo.height = 0.65
+        logos.arrange(RIGHT, buff=0.4).scale_to_fit_width(11)
+        logos.to_edge(DOWN, buff=0.35)
+        title_group = Group(title_text, logos)
+
+        second_lines = VGroup(
+            Text("3DGS is important", font_size=44),
+            Text("We made rendering faster", font_size=36, weight=BOLD),
+            Text("Without changing the output.", font_size=36, slant=ITALIC),
+        ).arrange(DOWN, buff=0.55)
+        second_lines.move_to(UP * 0.5)
+        slide_number = Text("2", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)
+        second_group = VGroup(second_lines, slide_number)
+
+        self.play(FadeIn(title_group))
+        self.next_slide()
+        self.wipe(title_group, second_group, direction=LEFT)

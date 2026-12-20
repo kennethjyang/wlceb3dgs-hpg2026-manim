@@ -73,14 +73,18 @@ Scene and presentation modules should live under `src/wlceb3dgs_hpg2026_manim/` 
 ### 2.1 Quick Commands
 
 | Command | Purpose |
-|---------|---------|
+| --- | --- |
 | `uv sync` | Install or synchronize the project environment |
 | `uv run task --list` | List tasks provided by go-tasks |
 | `uv run task <name>` | Run a named go-task task |
 | `uv run ruff check .` | Lint the Python project |
 | `uv run ruff format .` | Format the Python project |
 | `uv run pyrefly check` | Run Pyrefly type checking |
-| `uv run manim <file> <SceneName>` | Render a ManimCE scene |
+| `uv run manim-slides render <file> <SceneName>` | Render a slide |
+
+### 2.2 Assets
+
+For development the sibling directory `~/Documents/WLCEB3DGS Paper Assets` contains the original source presentation we are rebuilding.
 
 ---
 
