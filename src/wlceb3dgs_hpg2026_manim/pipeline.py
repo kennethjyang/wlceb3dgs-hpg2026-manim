@@ -1,9 +1,9 @@
 """Pipeline-runtime slide for the HPG 2026 presentation.
 
-Rebuilds reference slide 8 ("Blend stage takes a while"): a framed,
-cost-proportional four-block pipeline bar, a wide block arrow labeled
-"Render pipeline runtime" beneath it, and the slide number in the
-bottom-right corner. All colors derive from the Karma Light HC theme.
+Rebuilds reference slide 8 ("Blend stage takes a while"): a
+cost-proportional four-block pipeline bar, the "Render pipeline runtime"
+caption beneath it, and the slide number in the bottom-right corner. All
+colors derive from the Karma Light HC theme.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from manim import (
     UP,
     DrawBorderThenFill,
     ManimColor,
-    Polygon,
     Rectangle,
     Text,
     VGroup,
@@ -36,16 +35,14 @@ BLOCK_NAMES = ("Preprocess", "Sort", "Distribute", "Blend")
 BLOCK_FRACTIONS = (0.36, 0.10, 0.14, 0.40)
 """Reference widths of the four stages (design D3)."""
 
-FRAME_WIDTH = 13.0
-"""Outer frame width in manim units."""
-FRAME_HEIGHT = 1.3
-"""Outer frame height in manim units."""
-ARROW_HEAD_LENGTH = 0.9
-"""Triangular head length of the block arrow."""
-ARROW_HEAD_HEIGHT = 1.6
-"""Full head height of the block arrow."""
-ARROW_SHAFT_HEIGHT = 0.65
-"""Rectangular shaft height of the block arrow."""
+BAR_WIDTH = 13.0
+"""Total width of the block bar in manim units."""
+BAR_HEIGHT = 1.2
+"""Height of each pipeline block in manim units."""
+BLOCK_STROKE_WIDTH = 4
+"""Thicker per-block stroke width (design D3)."""
+BLOCK_RUN_TIME = 1.0
+"""Middle-ground per-block draw-in time (design D1)."""
 
 
 class PipelineSlide(NamedTuple):
@@ -53,12 +50,10 @@ class PipelineSlide(NamedTuple):
 
     title: Text
     """Centered slide title."""
-    frame: Rectangle
-    """Stroke-only outer frame around the pipeline blocks."""
     blocks: list[VGroup]
     """One rectangle-plus-label group per stage, left to right."""
-    arrow: VGroup
-    """The block arrow with its shaft label, drawn in after the blocks."""
+    caption: Text
+    """Static "Render pipeline runtime" caption below the bar."""
     number: Text
     """Bottom-right slide number."""
 
@@ -77,78 +72,48 @@ def apply_pipeline_theme(scene: Slide) -> tuple[ManimColor, ManimColor]:
     return palette["Foreground Color"], palette["Background Color"]
 
 
-def build_arrow(foreground: ManimColor) -> VGroup:
-    """Build the right-pointing block arrow with its shaft label.
-
-    The silhouette is a PowerPoint-style block arrow (rectangular shaft
-    plus triangular head), the same construction as the agenda arrows but
-    mirrored to point right and spanning the frame width.
-
-    :param foreground: theme foreground color for the shaft label.
-    :return: the arrow polygon and its label as one group.
-    """
-    shaft = FRAME_WIDTH - ARROW_HEAD_LENGTH
-    points = (
-        (0, ARROW_SHAFT_HEIGHT / 2, 0),
-        (shaft, ARROW_SHAFT_HEIGHT / 2, 0),
-        (shaft, ARROW_HEAD_HEIGHT / 2, 0),
-        (FRAME_WIDTH, 0, 0),
-        (shaft, -ARROW_HEAD_HEIGHT / 2, 0),
-        (shaft, -ARROW_SHAFT_HEIGHT / 2, 0),
-        (0, -ARROW_SHAFT_HEIGHT / 2, 0),
-    )
-    arrow = Polygon(
-        *points,
-        fill_color=m.BLUE_A,
-        fill_opacity=0.5,
-        stroke_color=m.BLUE_E,
-        stroke_width=2,
-    )
-    label = Text("Render pipeline runtime", font_size=30, color=foreground)
-    label.move_to(RIGHT * (shaft / 2))
-    return VGroup(arrow, label)
-
-
 def build_pipeline(foreground: ManimColor, label_color: ManimColor) -> PipelineSlide:
     """Build the pipeline slide mobjects without animating them.
 
-    :param foreground: theme foreground color for title, arrow label and
-        slide number.
+    :param foreground: theme foreground color for title, caption and slide
+        number.
     :param label_color: theme background color for the block labels.
     :return: the slide's mobjects with handles for animation.
     """
     title = Text("Blend stage takes a while", font_size=52, color=foreground)
     title.to_edge(UP, buff=0.55)
 
-    frame = Rectangle(
-        width=FRAME_WIDTH,
-        height=FRAME_HEIGHT,
-        fill_opacity=0,
-        stroke_color=m.BLUE_E,
-        stroke_width=4,
-    )
-    frame.move_to(UP * 0.9)
+    caption = Text("Render pipeline runtime", font_size=30, color=foreground)
 
-    inner_width = FRAME_WIDTH - 0.12
-    block_height = FRAME_HEIGHT - 0.12
-    blocks = [
-        _build_block(name, inner_width * fraction, block_height, label_color)
-        for name, fraction in zip(BLOCK_NAMES, BLOCK_FRACTIONS)
-    ]
+    # The last stage carries the theme's gold accent rung (design D2).
+    base = (m.BLUE_A, m.BLUE_E)
+    accent = (m.GOLD_A, m.GOLD_E)
+    blocks = []
+    for index, (name, fraction) in enumerate(zip(BLOCK_NAMES, BLOCK_FRACTIONS)):
+        fill, stroke = accent if index == len(BLOCK_NAMES) - 1 else base
+        blocks.append(
+            _build_block(
+                name, BAR_WIDTH * fraction, BAR_HEIGHT, label_color, fill, stroke
+            )
+        )
     # Negative buff overlaps the block strokes so each boundary reads as a
-    # single dark divider instead of a background seam (design D3).
-    VGroup(*blocks).arrange(RIGHT, buff=-0.03).move_to(frame)
-
-    arrow = build_arrow(foreground)
-    arrow.move_to(DOWN * 1.1)
+    # single dark divider instead of a background seam (design D3). The bar
+    # and caption sit closer together, slightly below the slide center.
+    bar = VGroup(*blocks).arrange(RIGHT, buff=-0.03)
+    VGroup(bar, caption).arrange(DOWN, buff=0.6).move_to(DOWN * 0.5)
 
     number = Text("8", font_size=28, color=foreground)
     number.to_corner(DOWN + RIGHT, buff=0.35)
-    return PipelineSlide(title, frame, blocks, arrow, number)
+    return PipelineSlide(title, blocks, caption, number)
 
 
 def _build_block(
-    name: str, width: float, height: float, label_color: ManimColor
+    name: str,
+    width: float,
+    height: float,
+    label_color: ManimColor,
+    fill: ManimColor,
+    stroke: ManimColor,
 ) -> VGroup:
     """Build one pipeline block: filled rectangle with a centered label.
 
@@ -156,15 +121,17 @@ def _build_block(
     :param width: block width in manim units.
     :param height: block height in manim units.
     :param label_color: theme background color for the label.
+    :param fill: theme fill color for the rectangle.
+    :param stroke: theme stroke color for the rectangle.
     :return: the rectangle and label as one group.
     """
     block = Rectangle(
         width=width,
         height=height,
-        fill_color=m.BLUE_A,
+        fill_color=fill,
         fill_opacity=1,
-        stroke_color=m.BLUE_E,
-        stroke_width=2,
+        stroke_color=stroke,
+        stroke_width=BLOCK_STROKE_WIDTH,
     )
     label = Text(name, font_size=30, color=label_color)
     # Cap the label so narrow blocks like "Distribute" never overflow.
@@ -177,10 +144,9 @@ class pipeline(Slide):
     """Present the pipeline-runtime slide with sequential draw-ins."""
 
     def construct(self) -> None:
-        """Draw the blocks in from left to right, then the arrow."""
+        """Draw the blocks in from left to right as the progress build."""
         foreground, label_color = apply_pipeline_theme(self)
         slide = build_pipeline(foreground, label_color)
-        self.add(slide.title, slide.frame, slide.number)
+        self.add(slide.title, slide.caption, slide.number)
         for block in slide.blocks:
-            self.play(DrawBorderThenFill(block))
-        self.play(DrawBorderThenFill(slide.arrow))
+            self.play(DrawBorderThenFill(block, run_time=BLOCK_RUN_TIME))

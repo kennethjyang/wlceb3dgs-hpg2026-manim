@@ -19,7 +19,8 @@ manim-slides 5.7.x, manim-themes):
   (`toc.py:146`).
 - `apply_theme` overrides manim's color constants; the Karma Light HC theme's
   single blue (`#2F5E9E`, Ansi 4) becomes a ladder: `BLUE_A`=lighter(0.2),
-  `BLUE_B`=lighter(0.1), `BLUE_C`=base, `BLUE_D`/`BLUE_E`=darker(0.1/0.2).
+  `BLUE_B`=lighter(0.1), `BLUE_C`=base, `BLUE_D`/`BLUE_E`=darker(0.1/0.2), and
+  the yellow family (`#9C6800`, Ansi 11) becomes the `GOLD_A`–`GOLD_E` ladder.
   Named palette entries (`Background Color`, `Foreground Color`) come from
   `convert_colors_to_manim_colors(load_iterm2_theme(...))`.
 - AGENTS.md section 2.3: slide numbers go bottom-right; use theme colors
@@ -29,59 +30,66 @@ manim-slides 5.7.x, manim-themes):
 
 **Goals:**
 
-- Reproduce reference slide 8's layout: centered title, framed four-block
-  pipeline bar with cost-proportional widths, full-width block arrow labeled
-  "Render pipeline runtime", slide number `8`.
-- Animate: four blocks draw in sequentially left to right, then the arrow draws
-  in afterwards.
-- Derive every color from the applied theme.
+- Reproduce reference slide 8's layout minus the arrow: centered title,
+  cost-proportional four-block pipeline bar with no outer frame, the
+  "Render pipeline runtime" caption beneath the bar, slide number `8`.
+- Animate: four blocks draw in sequentially left to right with a fast
+  border-then-fill draw-in; the build itself is the horizontal progress
+  indicator.
+- Derive every color from the applied theme, with the Blend block as the gold
+  accent that marks the bottleneck.
 - Wire the show into the Taskfile like the existing shows.
 
 **Non-Goals:**
 
 - Reference slides 5–7 and 9+ (later changes).
 - Any wipe/curtain reveal mechanism or cross-element animation sync.
+- The block arrow and its draw-in (removed by revision; the caption replaces
+  it).
 - Transitions between shows; dependency or theme changes.
 
 ## Decisions
 
-### D1 — Sequential `DrawBorderThenFill` per block, arrow last
+### D1 — Fast sequential `DrawBorderThenFill` per block, no arrow
 
-Each block (`Rectangle` + its white label as one `VGroup`) plays
-`DrawBorderThenFill` in its own `self.play`, in left-to-right order; after the
-fourth completes, one `self.play` draws the arrow (Polygon + label) with the
-same animation. This matches the user's requested sequence and the existing
-agenda-arrow treatment. Rejected: a stepped curtain wipe whose edge reveals
-blocks and arrow together (user dropped it); `FadeIn` per block (not a draw-in).
+Each block (`Rectangle` + its label as one `VGroup`) plays
+`DrawBorderThenFill` with a shortened `run_time` (1 s — between the default
+draw-in and the 0.5 s over-correction) in its own `self.play`, in
+left-to-right order; the sequential build doubles as the horizontal progress
+indicator, so the reference arrow is removed and its label becomes a static
+caption below the bar. Rejected: the full-width block arrow drawn after the
+blocks (dropped by revision — the blocks already show the progress); a stepped
+curtain wipe (user dropped it); `FadeIn` per block (not a draw-in).
 
 ### D2 — Theme-ladder color mapping
 
 Reference tones map onto the theme ladder, one rung each:
 
-| Element            | Reference | Theme source                  |
-| ------------------ | --------- | ----------------------------- |
-| frame/block/arrow stroke | `#3465A4` | `BLUE_E` (darker 0.2) |
-| block fill         | `#729FCF` | `BLUE_A` (lighter 0.2)   |
-| arrow fill         | `#B4C7DC` | `BLUE_A` at `fill_opacity=0.5` |
-| block labels       | white     | palette `Background Color`  |
-| title, arrow label, number | black | palette `Foreground Color` |
+| Element                | Theme source                                   |
+| ---------------------- | ---------------------------------------------- |
+| block stroke           | `BLUE_E` (darker 0.2), thicker stroke width     |
+| block fill             | `BLUE_A` (lighter 0.2)                          |
+| Blend block fill       | `GOLD_A` (gold accent, lighter 0.2 of Ansi 11)  |
+| Blend block stroke     | `GOLD_E` (darker 0.2 of Ansi 11)                |
+| block labels           | palette `Background Color`                      |
+| title, caption, number | palette `Foreground Color`                      |
 
-The theme has no rung lighter than `BLUE_A`, so the arrow's lighter tone is
-`BLUE_A` at partial fill opacity over the white background. Note `m.WHITE` is
-overridden to the theme's Ansi 7 (`#2E2C30`, near-black) by `apply_theme`, so
-block labels must use the palette's `Background Color`, not `m.WHITE`.
-Slide number goes bottom-right per AGENTS.md 2.3 even though the reference
-shows it bottom-left; the project rule wins.
+The first revision's arrow used `BLUE_A` at partial fill opacity to read lighter
+than the blocks; the arrow is gone, so the opacity trick is gone too. Note
+`m.WHITE` is overridden to the theme's Ansi 7 (`#2E2C30`, near-black) by
+`apply_theme`, so block labels must use the palette's `Background Color`, not
+`m.WHITE`. Slide number goes bottom-right per AGENTS.md 2.3 even though the
+reference shows it bottom-left; the project rule wins.
 
 ### D3 — Geometry from the reference proportions
 
-Outer frame: stroke-only rectangle spanning ~13 units wide. Blocks: four
-`VGroup(Rectangle, Text)` arranged `RIGHT` edge-to-edge with widths proportional
-to the reference (~36% / 10% / 14% / 40%), labels centered. Arrow: PowerPoint-
-style block-arrow `Polygon` (same silhouette construction as `toc.block_arrow`,
-mirrored to point right), spanning the full frame width below the pipeline,
-label centered in the shaft. Exact frame proportions are confirmed visually
-against the rendered frame.
+No outer frame: the blocks themselves define the bar. Four `VGroup(Rectangle,
+Text)` arranged `RIGHT` edge-to-edge (~13 units wide) with widths proportional
+to the reference (~36% / 10% / 14% / 40%) and thicker strokes; labels centered.
+The bar and the caption are grouped closer together and placed slightly
+below the slide's vertical center; the caption replaces the arrow that used
+to span beneath the bar.
+Exact bar proportions are confirmed visually against the rendered frame.
 
 ### D4 — New show `pipeline`, Taskfile parity
 
@@ -94,10 +102,13 @@ order becomes `intro toc pipeline`.
 
 ## Risks / Trade-offs
 
-- [Arrow fill tone] `BLUE_A` at 0.5 opacity may not read clearly lighter than
-  the block fill at render time → adjust opacity or one ladder rung during
-  visual verification.
+- [Blend accent tone] `GOLD_A` may read brown/muddy at render time → move one
+  rung (`GOLD_B`/`GOLD_C`) during visual verification if the accent reads
+  wrong.
 - [Theme white trap] `m.WHITE` is near-black in this theme → use palette
   `Background Color` for block labels; verified by render.
 - [Reference proportions] block widths eyeballed from the PDF image → compare
   rendered frame against the reference render and correct if off.
+- [Seam regression] removing the frame leaves adjacent strokes as the only
+  dividers; verify boundaries still read as single dark lines after the stroke
+  width increase.

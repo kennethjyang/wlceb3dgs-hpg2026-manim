@@ -29,3 +29,17 @@
   the design risks if the tones read wrong.
 - [x] 3.3 Present the deck in order (`intro toc pipeline`) and confirm the
   pipeline show plays after the agenda with the build animation as specified.
+
+## 4. Revision: caption, no frame, accent Blend
+
+- [x] 4.1 Revise `pipeline.py` per revised design D1–D3: drop the arrow and
+  outer frame; add the static caption; thicker block strokes with a faster
+  per-block draw-in; Blend block in the gold accent rung.
+- [x] 4.2 Re-run ruff/pyrefly, rebuild, and visually verify the revised slide:
+  caption placement, accent tone, single-line dividers.
+
+## 5. Revision: mid-paced build, centered grouping
+
+- [x] 5.1 Rebalance the per-block draw-in time (between the original and the
+  0.5 s fast pass) and group bar + caption closer, placed slightly below the
+  slide's vertical center; rebuild and visually verify.
