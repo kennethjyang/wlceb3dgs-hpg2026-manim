@@ -64,27 +64,37 @@ one video, no key presses between steps. Slide 10 follows a single
 10 opens on slide 9's final state with no cut, and its overlay simply draws
 in.
 
-### D3: Baked crop assets
-
 A throwaway PIL script produces two committed PNGs: the faded-edge tile crop
 (left panel, alpha gradient at the edges) and the region crop (right-hand
 square, same region as the selection square). manim's `ImageMobject` has no
 edge fade, and gradient overlay mobjects would mean custom shaders or a stack
-of rectangles - baking the alpha is simpler and static.
-
-### D4: Theme color mapping
+of rectangles - baking the alpha is simpler and static. The crop boxes are
+ODP-derived (`TILE_BOX`, `REGION_BOX` in source pixels of
+`assets/bicycle.png`), not chosen by eye, and were regenerated in `13f1ead`
+against the reference layout. Diagram geometry is taken from the reference
+deck's ODP source (slides 9 and 13), converted from centimetres to manim
+units with x' = (x - 14) * 14.2222 / 28 and y' = (7.875 - y) * 14.2222 / 28;
+the diagram is shifted 0.35 up (`DIAGRAM_SHIFT`) so the slide 10 overlay box
+does not cover the DRAM caption.
 
 Amber (`Ansi 3`) for the selection square, funnel lines and inscribed square;
-blue (`Ansi 4`) translucent for the ovals and solid for the cylinder fills;
-foreground black for cylinder outlines; red (`Ansi 1`) for the overlay box
-and arrows; background color (white) for cylinder labels, mirroring the
-results module's on-image text.
-
-### D5: Oval sub-groups
+ovals cycle per oval through blue (`Ansi 4`), amber (`Ansi 3`) and green
+(`Ansi 2`) fills with matching strokes; solid blue (`Ansi 4`) for the
+cylinder fills; foreground black for cylinder outlines; red (`Ansi 1`) for
+the overlay box and arrows; background color (white) for cylinder labels,
+mirroring the results module's on-image text. The slide 10 overlay box is
+filled with the background color and its text bolds both "no contribution"
+and "rejected.".
 
 The ovals are built as two named sub-groups: those overlapping the inscribed
-smaller square and the three that do not. Slide 10's arrows target the second
-group directly instead of hit-testing ovals at animation time.
+smaller square (six, including three filler ovals that keep the yellow box
+white-free along its edges) and the three that do not. Slide 10's arrows
+target the second group directly instead of hit-testing ovals at animation
+time. All ovals are scaled by `OVAL_SCALE` (0.75) and their centers shifted
+0.55 right of the ODP positions, so no oval touches the left image and every
+oval stays left of the slide 10 overlay box's left edge; arrow endpoints are
+fractions of the ray from the overlay box's left-edge centre to each
+non-touching oval's centre.
 
 ### D6: Module and task integration
 
@@ -102,7 +112,8 @@ here as the blend entry contract) once `feat/pipeline-slide` merges.
   opening frame must preserve the match.
 - The pipeline.py edit and the updated present order depend on
   `feat/pipeline-slide` (and the agenda-recap change) merging first.
-- Autoplay removes presenter control of step pacing; per-step `run_time`
-  tuning is the adjustment knob.
-- Crop regions are chosen by eye against the reference deck; the rendered
-  comparison is the acceptance check.
+- Crop regions derive from the ODP source, not by eye; the rendered
+  comparison against reference slides 9 and 13 is the acceptance check.
+- The oval scale/shift and filler ovals are layout tuning against the
+  reference; changing `OVAL_SCALE` or `DIAGRAM_SHIFT` moves the slide 10
+  arrow targets with the ovals, but not the overlay box.

@@ -1,4 +1,4 @@
-# Spec Delta
+# blend-presentation Specification
 
 ## Purpose
 
@@ -8,7 +8,7 @@ diagram in sequence, a rejection-overlay slide reached by a presenter click,
 a blank-card handoff that hides the scene cut from the pipeline module,
 theme-derived colors, and defined incremental build behavior.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Blend kernel slide content
 
@@ -23,8 +23,9 @@ funnel lines, splat ovals, memory cylinders and the stage captions.
   orange selection square around a section of it, funnel lines pushing right
   to an enlarged 16x16 square, the caption "16 x 16 thread block is assigned
   to 16 x 16 pixel tile" above it, overlapping translucent ovals covering
-  the enlarged square, a blue black-outlined "Thread Block Shared Memory"
-  cylinder and a "GPU DRAM" cylinder, the Stage 1 caption "16 x 16 threads
+  square, a blue black-outlined "Thread Block Shared Memory"
+  cylinder and a "GPU DRAM" cylinder with an arrow from DRAM up to
+  shared memory, the Stage 1 caption "16 x 16 threads
   collaboratively fetch 256 splats from DRAM", the Stage 2 caption "Each
   thread renders 1 pixel using fetched splats", a smaller square inscribed
   in the 16x16 square, a line expanding right through the shared-memory
@@ -36,10 +37,11 @@ funnel lines, splat ovals, memory cylinders and the stage captions.
 
 Slide 9 SHALL build in this order with no slide boundary between steps:
 first the title and the faded-edge crop fade in together; then the selection
-square is drawn; then the funnel lines, enlarged square, its caption and the
-ovals; then the cylinders and the Stage 1 caption; then the Stage 2 caption,
-the inscribed smaller square, the expanding right line and the right-hand
-crop square. The steps SHALL play sequentially in the slide's single video.
+square is drawn; then the funnel lines and ovals, then the enlarged square
+and its caption; then the cylinders, a DRAM-to-shared-memory arrow and the
+Stage 1 caption; then the Stage 2 caption, the inscribed smaller square,
+the expanding right line and the right-hand crop square. The steps SHALL
+play sequentially in the slide's single video, in the order above.
 
 #### Scenario: Step order
 
@@ -63,12 +65,11 @@ from the blank frame without a key press.
   auto-advances, the hard cut lands on slide 9's blank first frame without a
   visible jump, and the build's first step fades in automatically
 
-### Requirement: Rejection overlay slide
-
-Slide 10 SHALL overlay the completed slide 9 diagram with a red box reading
-"Processed, but no contribution to pixel, so rejected." with "no
-contribution" in bold, and red arrows pointing at the three ovals that do
-not touch the inscribed smaller square.
+Slide 10 SHALL overlay the completed slide 9 diagram with a red box filled
+with the theme's background color, reading "Processed, but no contribution
+to pixel, so rejected." with "no contribution" and "rejected." in bold, and
+red arrows pointing at the three ovals that do not touch the inscribed
+smaller square.
 
 #### Scenario: Overlay
 
@@ -76,14 +77,14 @@ not touch the inscribed smaller square.
 - **THEN** the red box, its text and the three red arrows are drawn over the
   finished diagram, with the slide number 10 in the bottom-right corner
 
-### Requirement: Theme-derived colors
-
 The selection square, funnel lines and inscribed square SHALL use the
-theme's amber; the ovals' fill and the cylinder fills SHALL use the theme's
-blue; the cylinder outlines SHALL use the theme's foreground color; the
-overlay box and arrows SHALL use the theme's red; cylinder labels SHALL use
-the theme's background color for contrast. The module SHALL NOT hardcode the
-reference presentation's hex values.
+theme's amber; the ovals SHALL use a per-oval cycle of the theme's blue,
+amber and green (the non-touching ovals are green, blue, amber in order);
+the cylinder fills SHALL use the theme's blue; the cylinder outlines SHALL
+use the theme's foreground color; the overlay box and arrows SHALL use the
+theme's red; cylinder labels SHALL use the theme's background color for
+contrast. The module SHALL NOT hardcode the reference presentation's hex
+values.
 
 #### Scenario: Themed palette
 
