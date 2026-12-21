@@ -133,3 +133,9 @@ tasks:
         not Path(path).is_file() for path in paths))'
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/blend.py blend -q h --media_dir media/blend
+
+  html:
+    desc: Build the deck as a self-contained HTML file
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build]
+    cmds:
+      - uv run manim-slides convert --one-file --offline -ctitle="Warp-Level Culling for Efficient Blending in 3D Gaussian Splatting" -cslide_number=true intro toc results toc_how_did_we_know pipeline blend out/index.html
