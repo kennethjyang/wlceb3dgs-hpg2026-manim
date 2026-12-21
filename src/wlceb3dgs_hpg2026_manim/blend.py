@@ -11,12 +11,14 @@ with x' = (x - 14) * 14.2222 / 28 and y' = (7.875 - y) * 14.2222 / 28.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import manim as m
 from manim import (
     BOLD,
     DOWN,
+    ORIGIN,
     RIGHT,
     UP,
     Create,
@@ -72,21 +74,23 @@ TEXT_LINE_SPACING = 1.2
 # the sub-group overlapping the inscribed square and the three that do not
 # (design D5); the three non-touching ovals are the slide 10 arrow targets.
 OVALS_TOUCHING = (
-    ((-2.29, -0.11), 2.676, 1.271, 16.3),
-    ((-2.95, -0.83), 2.023, 1.270, -5.6),
-    ((-1.76, 0.00), 2.675, 1.271, 16.3),
+    ((-2.55, -0.38), 2.676, 1.271, 16.3),
+    ((-3.20, -1.08), 2.023, 1.270, -5.6),
+    ((-2.02, -0.30), 2.675, 1.271, 16.3),
 )
 OVALS_OUTER = (
-    ((-2.45, -1.72), 2.675, 1.271, 7.9),
-    ((-3.35, -1.82), 2.420, 1.270, 12.0),
-    ((-2.70, -2.00), 2.611, 1.298, -0.8),
+    ((-2.30, -1.70), 2.675, 1.271, 7.9),
+    ((-3.75, -1.70), 2.420, 1.270, 12.0),
+    ((-2.60, -2.35), 2.611, 1.298, -0.8),
 )
 
 # Slide 10 overlay, from reference slide 13's ODP shapes.
 OVERLAY_CENTER = (2.750, -1.304, 0)
 OVERLAY_SIZE = (6.773, 1.953)
-ARROW_START = (-0.64, -1.30)
-ARROW_ENDS = ((-2.45, -1.72), (-3.35, -1.82), (-2.70, -2.00))
+ARROW_STARTS = ((-6.5, -1.15), (-4.1, -1.30), (-4.9, -1.95))
+# Ordered so the arrows fan out without crossing: the far-left oval
+# starts highest, then the right-most, then the lowest.
+ARROW_TARGETS = (OVALS_OUTER[1], OVALS_OUTER[0], OVALS_OUTER[2])
 
 
 def _build_cylinder(
@@ -149,12 +153,15 @@ def _build_cylinder(
         stroke_color=stroke,
         stroke_width=3,
     ).move_to((body.get_top()[0], body.get_top()[1], 0))
-    text = Text(
-        label,
-        font_size=label_font,
-        color=label_color,
-        line_spacing=TEXT_LINE_SPACING,
-    )
+    # One Text per line, centred on the cylinder axis: a single
+    # multi-line Text left-aligns its lines, leaving short lines
+    # off-centre inside the body.
+    text = VGroup(
+        *(
+            Text(line, font_size=label_font, color=label_color)
+            for line in label.split("\n")
+        )
+    ).arrange(DOWN, buff=0.12, aligned_edge=ORIGIN)
     text.set_width(min(text.width, width * 0.9))
     text.move_to(body)
     return VGroup(bottom, body, body_sides, top, text)
@@ -186,6 +193,38 @@ def _build_ovals(
             )
         )
     )
+
+
+def _ellipse_boundary_point(
+    center: tuple[float, float],
+    size: tuple[float, float],
+    rotation_deg: float,
+    origin: tuple[float, float],
+) -> tuple[float, float]:
+    """Return the rotated-ellipse boundary point on the ray to the centre.
+
+    :param center: ellipse centre in manim units.
+    :param size: (width, height) of the ellipse in manim units.
+    :param rotation_deg: ellipse rotation in degrees.
+    :param origin: ray start, outside the ellipse.
+    :return: (x, y) of the first boundary crossing from ``origin``.
+    """
+    cx, cy = center
+    semi_a, semi_b = size[0] / 2, size[1] / 2
+    theta = math.radians(rotation_deg)
+    cos_t, sin_t = math.cos(theta), math.sin(theta)
+    rel_x, rel_y = origin[0] - cx, origin[1] - cy
+    dir_x, dir_y = cx - origin[0], cy - origin[1]
+    local_x = cos_t * rel_x + sin_t * rel_y
+    local_y = -sin_t * rel_x + cos_t * rel_y
+    local_dx = cos_t * dir_x + sin_t * dir_y
+    local_dy = -sin_t * dir_x + cos_t * dir_y
+    quad_a = (local_dx / semi_a) ** 2 + (local_dy / semi_b) ** 2
+    quad_b = 2 * (local_x * local_dx / semi_a**2 + local_y * local_dy / semi_b**2)
+    quad_c = (local_x / semi_a) ** 2 + (local_y / semi_b) ** 2 - 1
+    disc = quad_b**2 - 4 * quad_a * quad_c
+    t = (-quad_b - math.sqrt(disc)) / (2 * quad_a)
+    return (origin[0] + t * dir_x, origin[1] + t * dir_y)
 
 
 class blend(Slide):
@@ -264,13 +303,11 @@ class blend(Slide):
         ovals_touching.shift(UP * DIAGRAM_SHIFT)
         ovals_outer = _build_ovals(OVALS_OUTER, (green, blue, amber))
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
-        self.play(
-            Create(funnel),
-            Create(big_square),
-            FadeIn(big_caption),
-            FadeIn(ovals_touching),
-            FadeIn(ovals_outer),
-        )
+        # Funnel lines first, above the ovals, then the enlarged square
+        # under the 16 x 16 caption.
+        funnel.set_z_index(2, family=True)
+        self.play(Create(funnel), FadeIn(ovals_touching), FadeIn(ovals_outer))
+        self.play(Create(big_square), FadeIn(big_caption))
 
         # Step 4: the cylinders, the DRAM arrow and the Stage 1 caption.
         shared = _build_cylinder(
@@ -353,13 +390,10 @@ class blend(Slide):
         region.height = RIGHT_SQUARE_SIDE - 0.08
         region.move_to(RIGHT_SQUARE_CENTER)
         region.shift(UP * DIAGRAM_SHIFT)
-        self.play(
-            FadeIn(stage2),
-            Create(inscribed),
-            Create(right_lines),
-            FadeIn(right_square),
-            FadeIn(region),
-        )
+        self.play(FadeIn(stage2))
+        self.play(Create(inscribed))
+        self.play(Create(right_lines))
+        self.play(FadeIn(right_square), FadeIn(region))
         self.next_slide()
 
         # Slide 10: the rejection overlay draws in over the finished diagram
@@ -371,7 +405,7 @@ class blend(Slide):
             font_size=28,
             color=red,
             t2w={"no contribution": BOLD, "rejected.": BOLD},
-            line_spacing=TEXT_LINE_SPACING,
+            line_spacing=0.8,
         ).set_width(OVERLAY_SIZE[0] * 0.85)
         overlay_box = Rectangle(
             width=OVERLAY_SIZE[0],
@@ -395,14 +429,19 @@ class blend(Slide):
         arrows = VGroup(
             *(
                 m.Arrow(
-                    start=(ARROW_START[0], ARROW_START[1], 0),
-                    end=(ex, ey, 0),
-                    buff=0.05,
+                    start=(sx, sy, 0),
+                    end=(
+                        *_ellipse_boundary_point(center, (w, h), rotation, (sx, sy)),
+                        0,
+                    ),
+                    buff=0.08,
                     stroke_width=ARROW_STROKE_WIDTH,
                     color=red,
                     max_tip_length_to_length_ratio=0.25,
                 )
-                for ex, ey in ARROW_ENDS
+                for (sx, sy), (center, w, h, rotation) in zip(
+                    ARROW_STARTS, ARROW_TARGETS, strict=True
+                )
             )
         )
         arrows.shift(UP * DIAGRAM_SHIFT)
