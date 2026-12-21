@@ -14,6 +14,7 @@ from typing import NamedTuple
 import manim as m
 from manim import (
     DOWN,
+    LEFT,
     RIGHT,
     UP,
     DrawBorderThenFill,
@@ -21,6 +22,7 @@ from manim import (
     Rectangle,
     Text,
     VGroup,
+    config,
 )
 from manim_slides import Slide
 from manim_themes import apply_theme, load_iterm2_theme
@@ -153,3 +155,23 @@ class pipeline(Slide):
         self.play(m.FadeIn(slide.title, slide.caption, slide.number))
         for block in slide.blocks:
             self.play(DrawBorderThenFill(block, run_time=BLOCK_RUN_TIME))
+
+        # Hold the finished slide, then close on a full-frame blank card in
+        # the theme's background color: slightly oversized so the frame-edge
+        # rasterization seam stays hidden, and auto-advanced so the player's
+        # hard cut to the blend show lands on slide 9's identical blank first
+        # frame (design D1 of the blend-kernel-slides change).
+        self.wait()
+        self.next_slide(auto_next=True)
+        blank_card = Rectangle(
+            width=config.frame_width + 0.1,
+            height=config.frame_height + 0.1,
+            fill_color=label_color,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(
+            VGroup(slide.title, slide.caption, slide.number, *slide.blocks),
+            blank_card,
+            direction=LEFT,
+        )

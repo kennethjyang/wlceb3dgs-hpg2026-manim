@@ -1,0 +1,119 @@
+# blend-presentation Specification
+
+## Purpose
+
+Recreates the reference deck's blend-kernel slides (reference slides 9 and
+13) as a ManimCE/manim-slides module: one auto-playing slide that builds the
+diagram in sequence, a rejection-overlay slide reached by a presenter click,
+a blank-card handoff that hides the scene cut from the pipeline module,
+theme-derived colors, and defined incremental build behavior.
+
+## Requirements
+
+### Requirement: Blend kernel slide content
+
+Slide 9 SHALL present the title "Faster-GS's blend kernel" and a diagram of
+the reference slide 9 layout: photo crops, selection and inscribed squares,
+funnel lines, splat ovals, memory cylinders and the stage captions.
+
+#### Scenario: Final diagram
+
+- **WHEN** the slide 9 build completes
+- **THEN** the diagram shows a cropped bicycle photo with faded edges, an
+  orange selection square around a section of it, funnel lines pushing right
+  to an enlarged 16x16 square, the caption "16 x 16 thread block is assigned
+  to 16 x 16 pixel tile" above it, overlapping translucent ovals covering
+  square, a blue black-outlined "Thread Block Shared Memory"
+  cylinder and a "GPU DRAM" cylinder with an arrow from DRAM up to
+  shared memory, the Stage 1 caption "16 x 16 threads
+  collaboratively fetch 256 splats from DRAM", the Stage 2 caption "Each
+  thread renders 1 pixel using fetched splats", a smaller square inscribed
+  in the 16x16 square, a line expanding right through the shared-memory
+  cylinder to a right-hand square, and the cropped image of the same region
+  covered by the selection square inside it, with slide number 9 in the
+  bottom-right corner
+
+### Requirement: Sequential step build within one slide
+
+Slide 9 SHALL build in this order with no slide boundary between steps:
+first the title and the faded-edge crop fade in together; then the selection
+square is drawn; then the funnel lines and ovals, then the enlarged square
+and its caption; then the cylinders, a DRAM-to-shared-memory arrow and the
+Stage 1 caption; then the Stage 2 caption, the inscribed smaller square,
+the expanding right line and the right-hand crop square. The steps SHALL
+play sequentially in the slide's single video, in the order above.
+
+#### Scenario: Step order
+
+- **WHEN** slide 9 plays
+- **THEN** the elements appear in the order above, each step following the
+  previous one without a key press
+
+### Requirement: Blank-card handoff hides the scene cut
+
+The pipeline show's final segment SHALL wipe its content out to a full-frame
+blank card in the theme's background color and auto-advance, and the blend
+module's first frame SHALL be that blank frame, so the player's hard cut
+from the pipeline show is invisible. Slide 9's opening content SHALL fade in
+from the blank frame without a key press.
+
+#### Scenario: Hidden cut
+
+- **WHEN** the presenter clicks on the pipeline slide and playback advances
+  to the blend module
+- **THEN** the pipeline slide wipes to the blank white card, the show
+  auto-advances, the hard cut lands on slide 9's blank first frame without a
+  visible jump, and the build's first step fades in automatically
+
+Slide 10 SHALL overlay the completed slide 9 diagram with a red box filled
+with the theme's background color, reading "Processed, but no contribution
+to pixel, so rejected." with "no contribution" and "rejected." in bold, and
+red arrows pointing at the three ovals that do not touch the inscribed
+smaller square.
+
+#### Scenario: Overlay
+
+- **WHEN** the presenter advances to slide 10 with a `next_slide` click
+- **THEN** the red box, its text and the three red arrows are drawn over the
+  finished diagram, with the slide number 10 in the bottom-right corner
+
+The selection square, funnel lines and inscribed square SHALL use the
+theme's amber; the ovals SHALL use a per-oval cycle of the theme's blue,
+amber and green (the non-touching ovals are green, blue, amber in order);
+the cylinder fills SHALL use the theme's blue; the cylinder outlines SHALL
+use the theme's foreground color; the overlay box and arrows SHALL use the
+theme's red; cylinder labels SHALL use the theme's background color for
+contrast. The module SHALL NOT hardcode the reference presentation's hex
+values.
+
+#### Scenario: Themed palette
+
+- **WHEN** the scene applies the Karma Light HC theme
+- **THEN** every diagram stroke and fill resolves to a Karma Light HC
+  palette color
+
+### Requirement: Baked crop assets
+
+The faded-edge crop and the region crop SHALL be repo-local PNG assets
+cropped from the bicycle photo in `assets/`, with the edge fade baked into
+the alpha channel rather than drawn with overlay mobjects at render time.
+
+#### Scenario: Asset usage
+
+- **WHEN** slide 9 renders
+- **THEN** the left panel shows the faded-edge crop asset and the right-hand
+  square shows the region crop asset
+
+### Requirement: Incremental build and deck playback
+
+A go-task named `blend-build` SHALL render the blend module with
+manim-slides into `slides/blend.json` and `media/blend/`, skipping the
+render when outputs are up to date. The default present task SHALL present
+all shows in deck order with the blend presentation last, after the pipeline
+presentation.
+
+#### Scenario: Incremental render
+
+- **WHEN** the task runs with unchanged sources
+- **THEN** the manifest and per-slide videos exist and a subsequent run
+  skips the render step

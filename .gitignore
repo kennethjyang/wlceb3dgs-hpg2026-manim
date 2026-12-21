@@ -12,4 +12,7 @@ wheels/
 # Manim and Manim Slides generated files
 media/
 slides/
+
+# Build output
+out/
 .task/
