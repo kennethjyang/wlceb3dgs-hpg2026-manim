@@ -11,7 +11,6 @@ with x' = (x - 14) * 14.2222 / 28 and y' = (7.875 - y) * 14.2222 / 28.
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import manim as m
@@ -73,24 +72,41 @@ TEXT_LINE_SPACING = 1.2
 # Splat ovals: (center, width, height, rotation) in manim units, split into
 # the sub-group overlapping the inscribed square and the three that do not
 # (design D5); the three non-touching ovals are the slide 10 arrow targets.
+# Centers sit 0.55 right of the ODP positions and sizes are scaled by
+# OVAL_SCALE, so no oval touches the left image and every oval stays left
+# of the slide 10 overlay box's left edge.
+OVAL_SCALE = 0.75
 OVALS_TOUCHING = (
-    ((-2.55, -0.38), 2.676, 1.271, 16.3),
-    ((-3.20, -1.08), 2.023, 1.270, -5.6),
-    ((-2.02, -0.30), 2.675, 1.271, 16.3),
+    ((-2.20, -0.45), 2.676, 1.271, 16.3),
+    ((-3.15, -1.08), 2.023, 1.270, -5.6),
+    ((-1.67, -0.37), 2.675, 1.271, 16.3),
+    # Top-left corner filler: keeps the yellow box's upper-left white-free.
+    ((-3.25, -0.25), 2.200, 1.150, 20.0),
+    # Mid-box filler: covers the strip between the top and bottom ovals.
+    ((-2.00, -1.20), 2.600, 1.300, -10.0),
+    # Upper-edge filler: backs the top-left oval along the box's top edge.
+    ((-3.30, -0.05), 2.600, 1.300, 10.0),
 )
 OVALS_OUTER = (
-    ((-2.30, -1.70), 2.675, 1.271, 7.9),
-    ((-3.75, -1.70), 2.420, 1.270, 12.0),
-    ((-2.60, -2.35), 2.611, 1.298, -0.8),
+    ((-1.75, -1.70), 2.675, 1.271, 7.9),
+    ((-3.20, -1.70), 2.420, 1.270, 12.0),
+    ((-2.05, -2.35), 2.611, 1.298, -0.8),
 )
 
 # Slide 10 overlay, from reference slide 13's ODP shapes.
 OVERLAY_CENTER = (2.750, -1.304, 0)
 OVERLAY_SIZE = (6.773, 1.953)
-ARROW_STARTS = ((-6.5, -1.15), (-4.1, -1.30), (-4.9, -1.95))
-# Ordered so the arrows fan out without crossing: the far-left oval
-# starts highest, then the right-most, then the lowest.
-ARROW_TARGETS = (OVALS_OUTER[1], OVALS_OUTER[0], OVALS_OUTER[2])
+# Arrows all fan out from the centre of the red overlay box's left edge
+# (x = 2.75 - 6.773 / 2, y = -1.304). Top and bottom arrows end at their
+# oval centres; the middle one runs slightly past its centre but stops
+# well short of the oval's outline.
+ARROW_ORIGIN = (OVERLAY_CENTER[0] - OVERLAY_SIZE[0] / 2, OVERLAY_CENTER[1])
+# (target oval, end fraction along the ray from ARROW_ORIGIN to its centre)
+ARROW_TARGETS = (
+    (OVALS_OUTER[1], 1.0),
+    (OVALS_OUTER[2], 1.1),
+    (OVALS_OUTER[0], 1.275),
+)
 
 
 def _build_cylinder(
@@ -180,8 +196,8 @@ def _build_ovals(
     return VGroup(
         *(
             Ellipse(
-                width=width,
-                height=height,
+                width=width * OVAL_SCALE,
+                height=height * OVAL_SCALE,
                 fill_opacity=0.25,
                 stroke_width=4,
                 color=color,
@@ -193,38 +209,6 @@ def _build_ovals(
             )
         )
     )
-
-
-def _ellipse_boundary_point(
-    center: tuple[float, float],
-    size: tuple[float, float],
-    rotation_deg: float,
-    origin: tuple[float, float],
-) -> tuple[float, float]:
-    """Return the rotated-ellipse boundary point on the ray to the centre.
-
-    :param center: ellipse centre in manim units.
-    :param size: (width, height) of the ellipse in manim units.
-    :param rotation_deg: ellipse rotation in degrees.
-    :param origin: ray start, outside the ellipse.
-    :return: (x, y) of the first boundary crossing from ``origin``.
-    """
-    cx, cy = center
-    semi_a, semi_b = size[0] / 2, size[1] / 2
-    theta = math.radians(rotation_deg)
-    cos_t, sin_t = math.cos(theta), math.sin(theta)
-    rel_x, rel_y = origin[0] - cx, origin[1] - cy
-    dir_x, dir_y = cx - origin[0], cy - origin[1]
-    local_x = cos_t * rel_x + sin_t * rel_y
-    local_y = -sin_t * rel_x + cos_t * rel_y
-    local_dx = cos_t * dir_x + sin_t * dir_y
-    local_dy = -sin_t * dir_x + cos_t * dir_y
-    quad_a = (local_dx / semi_a) ** 2 + (local_dy / semi_b) ** 2
-    quad_b = 2 * (local_x * local_dx / semi_a**2 + local_y * local_dy / semi_b**2)
-    quad_c = (local_x / semi_a) ** 2 + (local_y / semi_b) ** 2 - 1
-    disc = quad_b**2 - 4 * quad_a * quad_c
-    t = (-quad_b - math.sqrt(disc)) / (2 * quad_a)
-    return (origin[0] + t * dir_x, origin[1] + t * dir_y)
 
 
 class blend(Slide):
@@ -299,7 +283,9 @@ class blend(Slide):
             line_spacing=TEXT_LINE_SPACING,
         ).move_to(CAPTION_BIG_CENTER)
         big_caption.shift(UP * DIAGRAM_SHIFT)
-        ovals_touching = _build_ovals(OVALS_TOUCHING, (blue, amber, green))
+        ovals_touching = _build_ovals(
+            OVALS_TOUCHING, (blue, amber, green, blue, amber, green)
+        )
         ovals_touching.shift(UP * DIAGRAM_SHIFT)
         ovals_outer = _build_ovals(OVALS_OUTER, (green, blue, amber))
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
@@ -393,7 +379,7 @@ class blend(Slide):
         self.play(FadeIn(stage2))
         self.play(Create(inscribed))
         self.play(Create(right_lines))
-        self.play(FadeIn(right_square), FadeIn(region))
+        self.play(Create(right_square), FadeIn(region))
         self.next_slide()
 
         # Slide 10: the rejection overlay draws in over the finished diagram
@@ -429,19 +415,19 @@ class blend(Slide):
         arrows = VGroup(
             *(
                 m.Arrow(
-                    start=(sx, sy, 0),
+                    start=(*ARROW_ORIGIN, 0),
                     end=(
-                        *_ellipse_boundary_point(center, (w, h), rotation, (sx, sy)),
+                        ARROW_ORIGIN[0] + fraction * (center[0] - ARROW_ORIGIN[0]),
+                        ARROW_ORIGIN[1] + fraction * (center[1] - ARROW_ORIGIN[1]),
                         0,
                     ),
-                    buff=0.08,
+                    buff=0,
                     stroke_width=ARROW_STROKE_WIDTH,
                     color=red,
-                    max_tip_length_to_length_ratio=0.25,
+                    max_tip_length_to_length_ratio=1.0,
+                    tip_style={"width": 0.38},
                 )
-                for (sx, sy), (center, w, h, rotation) in zip(
-                    ARROW_STARTS, ARROW_TARGETS, strict=True
-                )
+                for (center, _w, _h, _rotation), fraction in ARROW_TARGETS
             )
         )
         arrows.shift(UP * DIAGRAM_SHIFT)
