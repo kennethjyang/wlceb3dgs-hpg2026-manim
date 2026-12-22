@@ -22,18 +22,24 @@ After the equation, slide 11 SHALL automatically draw in two upward arrows and t
 - **WHEN** the equation finishes drawing in
 - **THEN** both arrows and their labels draw in automatically using the enlarged centered layout
 
-### Requirement: Automatic transition to slide 12
-Slide 11 SHALL advance to presentation slide 12 without a presenter click. During that transition, the equation SHALL move upward to make room below, while the profiling labels transform into the Stage 1 and Stage 2 captions and the arrows transform into their stage arrows. Slide 12 SHALL display slide number `12` in the bottom-right corner.
+### Requirement: Presenter-controlled transition to slide 12
+Slide 11 SHALL advance to presentation slide 12 only on a presenter click
+(`next_slide()` without `auto_next`). During that transition, the equation SHALL
+move upward to make room below, while the profiling labels transform into the
+Stage 1 and Stage 2 captions and the arrows transform into their stage arrows.
+Slide 12 SHALL display slide number `12` in the bottom-right corner. Slide 11's
+own build (title, equation, annotations) remains automatic.
 
 #### Scenario: Equation shift and stage transformation
-- **WHEN** the slide 11 annotation build finishes
-- **THEN** slide 12 begins automatically, the equation moves upward, and the labels and arrows transform into the Stage 1 and Stage 2 content
+- **WHEN** the presenter advances from slide 11
+- **THEN** slide 12 begins, the equation moves upward, and the labels and arrows
+  transform into the Stage 1 and Stage 2 content
 
 ### Requirement: Slide 12 stage diagram
 After the slide 11 content transforms, slide 12 SHALL fade in the “Thread Block / Shared Memory” and “GPU DRAM” blocks, their connecting arrow, the Stage 1 caption “16 x 16 threads collaboratively fetch 256 splats from DRAM,” the Stage 2 caption “Each thread renders 1 pixel using the fetched splats,” and the rendered-region square. The rendered square SHALL have rounded corners.
 
 #### Scenario: Completed stage diagram
-- **WHEN** the automatic transition to slide 12 completes
+- **WHEN** the presenter-controlled transition to slide 12 completes
 - **THEN** the equation, Stage 1 and Stage 2 captions and arrows, memory blocks, connecting arrow, and rounded rendered square are visible
 
 ### Requirement: Reference palette and assets
@@ -43,6 +49,18 @@ The throughput slides SHALL use colors from the shared reference palette and the
 - **WHEN** slide 12 renders
 - **THEN** its diagram uses the shared palette and the existing bicycle-region crop asset
 
+
+### Requirement: Manim default font, no reference fonts
+The throughput slides SHALL use Manim's default font: no scene `Text` object
+SHALL specify a font, and the Typst equation source SHALL NOT pin a font (for
+example a font taken from the reference presentation). This is a deck-wide
+policy, not a throughput-only rule: no module in the presentation SHALL select
+a font from the reference presentation.
+
+#### Scenario: Default-font rendering
+- **WHEN** slide 11 or 12 renders
+- **THEN** its text renders in Manim's default font and the equation source
+  carries no font pin
 ### Requirement: Throughput show build and playback
 The `throughput` show SHALL have an incremental go-task build producing its slides manifest and media. The default presentation and offline HTML tasks SHALL include `throughput` after `blend`.
 

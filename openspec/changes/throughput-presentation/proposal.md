@@ -11,6 +11,12 @@ The presentation needs to explain how the blend kernel's memory and computation 
 - Advance to slide 12 with `next_slide` (no automatic advancement). Move the equation upward while transforming the slide 11 labels and arrows into the Stage 1 and Stage 2 captions and arrows; fade in the thread-block/shared-memory block, GPU DRAM, connecting arrow, and rendered square.
 - Hide the handoff from the preceding blend module with a blank-card wipe and automatic advance, following the existing deck pattern.
 - Use rounded corners for the selection, enlarged, inscribed, and right-hand square outlines on presentation slides 9/10 and for slide 12's rendered square. Leave the rejection overlay rectangular.
+- Use Manim's default font throughout the presentation: remove font selection
+  from the reference presentation (throughput text uses the default, and the
+  Typst equation source carries no font pin). The other modules already set
+  no font.
+- Restrict the 16 x 16 box ovals on slides 9/10 to blue and green (no yellow)
+  and render them beneath the funnel/right-hand connector lines.
 
 ## Capabilities
 

@@ -37,6 +37,14 @@ Change the end of `blend` from its current manual ending to a full-frame white-c
 ### D5: Rounded outlines only
 Replace the four orange square outlines on slides 9/10 and slide 12's rendered-square outline with rounded rectangles while retaining their centers, sizes, strokes, funnel/right connector endpoints, and crop placement. Do not round the red rejection overlay or memory-block bodies. A shared rounded-square helper can keep corner radius and stroke treatment consistent without changing unrelated shapes.
 
+### D6: Manim default font, no reference fonts
+Drop font selection from the reference presentation everywhere. Throughput
+`Text` objects set no `font`, so Manim's default applies, and the Typst
+equation source drops its `Liberation Serif` pin. The other modules already
+set no font, so this policy needs no change there. Pinning a reference font
+was a visual approximation that drifted from the rest of the deck; the
+default font is the only consistent choice across modules.
+
 ## Risks / Trade-offs
 
 - Typst SVG path structure may differ from Manim's expected SVG subset → Compile a representative equation first and inspect imported paths; use a committed Typst-produced SVG fallback if runtime import fails.
