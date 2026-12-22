@@ -46,14 +46,13 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
 )
 
 EQUATION_TYPST = b"""#set page(width: auto, height: auto, margin: 0pt)
-#set text(size: 18pt, font: "Liberation Serif")
+#set text(size: 18pt)
 $ "Duration" = frac("Memory load (TB)", "Memory throughput (TB/s)") + frac("Floating point operations", "FLOPS (TFLOPS)") $
 """
 
 TITLE = "Peak theoretical throughput"
 STAGE_ONE = "Stage 1:\n16 x 16 threads\ncollaboratively fetch\n256 splats from DRAM"
 STAGE_TWO = "Stage 2:\nEach thread\nrenders 1 pixel\nusing the fetched splats"
-FONT = "serif"
 RENDERED_SQUARE_SIDE = 0.94
 
 
@@ -70,7 +69,7 @@ def _build_equation() -> SVGMobject:
 
 def _slide_number(value: int) -> Text:
     """Build a bottom-right presentation slide number."""
-    number = Text(str(value), font_size=28, color=INK, font=FONT)
+    number = Text(str(value), font_size=28, color=INK)
     number.to_corner(DOWN + RIGHT, buff=0.35)
     return number
 
@@ -82,7 +81,6 @@ def _caption(text: str, center: tuple[float, float]) -> Text:
         text,
         font_size=CAPTION_FONT,
         color=INK,
-        font=FONT,
         t2w={heading: BOLD},
         line_spacing=TEXT_LINE_SPACING,
     ).move_to((*center, 0))
@@ -108,7 +106,7 @@ class throughput(Slide):
         """Build slide 11, then transform it into slide 12 on one click."""
         self.camera.background_color = PAPER
 
-        title = Text(TITLE, font_size=44, color=INK, font=FONT).move_to((0, 2.95, 0))
+        title = Text(TITLE, font_size=44, color=INK).move_to((0, 2.95, 0))
         number_11 = _slide_number(11)
         equation = _build_equation().move_to((0.5, 0.3, 0))
 
@@ -117,10 +115,10 @@ class throughput(Slide):
 
         memory_x = equation.get_left()[0] + 4.25
         flops_x = equation.get_right()[0] - 2.25
-        profiling = Text(
-            "Counting / Profiling", font_size=32, color=INK, font=FONT
-        ).move_to((0.5, 2.0, 0))
-        spec_sheets = Text("Spec sheets", font_size=32, color=INK, font=FONT).move_to(
+        profiling = Text("Counting / Profiling", font_size=32, color=INK).move_to(
+            (0.5, 2.0, 0)
+        )
+        spec_sheets = Text("Spec sheets", font_size=32, color=INK).move_to(
             (0.5, -1.5, 0)
         )
         profiling_origin = (0.5, profiling.get_bottom()[1] - 0.12, 0)
