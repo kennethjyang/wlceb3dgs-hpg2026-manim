@@ -11,7 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import NamedTuple
 
-import manim as m
 from manim import (
     DOWN,
     LEFT,
@@ -22,6 +21,7 @@ from manim import (
     Rectangle,
     Text,
     VGroup,
+    Write,
     config,
 )
 from manim_slides import Slide
@@ -136,15 +136,15 @@ class pipeline(Slide):
     """Present the pipeline-runtime slide with sequential draw-ins."""
 
     def construct(self) -> None:
-        """Fade the chrome in, then draw the blocks left to right as progress."""
+        """Draw the chrome and block labels, then draw blocks left to right."""
         self.camera.background_color = PAPER
         slide = build_pipeline(INK, PAPER)
-        # Fade the chrome in after the hard cut from the recap's white page:
-        # frame 0 is the same white, so the cut is invisible and the text
-        # eases in instead of popping.
-        self.play(m.FadeIn(slide.title, slide.caption, slide.number))
+        # Draw the text in after the hard cut from the recap's white page;
+        # frame 0 is the same white, so the cut is invisible.
+        self.play(Write(slide.title), Write(slide.caption), Write(slide.number))
         for block in slide.blocks:
-            self.play(DrawBorderThenFill(block, run_time=BLOCK_RUN_TIME))
+            shape, label = block
+            self.play(DrawBorderThenFill(shape, run_time=BLOCK_RUN_TIME), Write(label))
 
         # Hold the finished slide, then close on a full-frame blank card in
         # paper: slightly oversized so the frame-edge

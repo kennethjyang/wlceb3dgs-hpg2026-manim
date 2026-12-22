@@ -13,21 +13,26 @@ from __future__ import annotations
 from pathlib import Path
 
 import manim as m
+import numpy as np
 from manim import (
     BOLD,
     DOWN,
+    LEFT,
     ORIGIN,
     RIGHT,
     UP,
     Create,
     Ellipse,
     FadeIn,
-    FadeOut,
     ImageMobject,
     Line,
     Rectangle,
+    RoundedRectangle,
     Text,
+    Transform,
     VGroup,
+    Write,
+    config,
 )
 from manim_slides import Slide
 
@@ -71,6 +76,7 @@ CAPTION_FONT = 24
 DIAGRAM_SHIFT = 0.35
 SQUARE_STROKE_WIDTH = 15
 ARROW_STROKE_WIDTH = 12
+
 TEXT_LINE_SPACING = 1.2
 
 # Splat ovals: (center, width, height, rotation) in manim units, split into
@@ -111,6 +117,41 @@ ARROW_TARGETS = (
     (OVALS_OUTER[2], 1.1),
     (OVALS_OUTER[0], 1.275),
 )
+
+
+def _build_square(
+    center: tuple[float, float, float],
+    side: float,
+    sharp_corners: tuple[int, ...] = (),
+) -> RoundedRectangle:
+    """Build an orange outline with sharp corners at connector vertices.
+
+    Corner indices follow Manim's radius order: upper left, lower left,
+    lower right, upper right. Tiny nonzero radii keep a valid closed path.
+    """
+    radius = side * 0.12
+    radii = [radius] * 4
+    for index in sharp_corners:
+        radii[index] = 1e-6
+    return RoundedRectangle(
+        width=side,
+        height=side,
+        corner_radius=radii,
+        stroke_color=DIAGRAM_YELLOW,
+        stroke_width=SQUARE_STROKE_WIDTH,
+        joint_type=m.LineJointType.MITER,
+    ).move_to(center)
+
+
+def _build_connector(start: np.ndarray, end: np.ndarray) -> Line:
+    """Connect exact square vertices without extending the stroke caps."""
+    return Line(
+        start=start,
+        end=end,
+        color=DIAGRAM_YELLOW,
+        stroke_width=SQUARE_STROKE_WIDTH,
+        cap_style=m.CapStyleType.BUTT,
+    )
 
 
 def _build_cylinder(
@@ -229,7 +270,7 @@ class blend(Slide):
         background = PAPER
 
         # Slide 9 opens on the blank frame handed off from the pipeline show;
-        # the title and the faded-edge crop fade in together (design D1).
+        # the title draws in while the faded-edge crop fades in (design D1).
         title = Text("Faster-GS's blend kernel", font_size=44, color=foreground)
         title.to_edge(UP, buff=0.5)
         number_9 = Text("9", font_size=28, color=foreground)
@@ -240,43 +281,30 @@ class blend(Slide):
         tile.move_to(PANEL_CENTER)
         tile.shift(UP * DIAGRAM_SHIFT)
 
-        selection = Rectangle(
-            width=SEL_SIDE,
-            height=SEL_SIDE,
-            stroke_color=amber,
-            stroke_width=SQUARE_STROKE_WIDTH,
-        ).move_to(SEL_CENTER)
+        selection = _build_square(SEL_CENTER, SEL_SIDE, sharp_corners=(2, 3))
         selection.shift(UP * DIAGRAM_SHIFT)
         selection.set_z_index(1, family=True)
 
-        self.play(FadeIn(title), FadeIn(tile), FadeIn(number_9))
+        self.play(Write(title), FadeIn(tile), Write(number_9))
 
         # Step 2: the selection square is drawn around the chosen section.
         self.play(Create(selection))
 
         # Step 3: funnel lines, the enlarged square, its caption and ovals.
-        big_square = Rectangle(
-            width=BIG_SIDE,
-            height=BIG_SIDE,
-            stroke_color=amber,
-            stroke_width=SQUARE_STROKE_WIDTH,
-        ).move_to(BIG_CENTER)
+        big_square = _build_square(BIG_CENTER, BIG_SIDE, sharp_corners=(0, 1))
         big_square.shift(UP * DIAGRAM_SHIFT)
         big_square.set_z_index(1, family=True)
         funnel = VGroup(
-            Line(
-                start=selection.get_right() + UP * SEL_SIDE / 2,
-                end=big_square.get_left() + UP * BIG_SIDE / 2,
-                color=amber,
-                stroke_width=SQUARE_STROKE_WIDTH,
+            _build_connector(
+                selection.get_right() + UP * SEL_SIDE / 2,
+                big_square.get_left() + UP * BIG_SIDE / 2,
             ),
-            Line(
-                start=selection.get_right() + DOWN * SEL_SIDE / 2,
-                end=big_square.get_left() + DOWN * BIG_SIDE / 2,
-                color=amber,
-                stroke_width=SQUARE_STROKE_WIDTH,
+            _build_connector(
+                selection.get_right() + DOWN * SEL_SIDE / 2,
+                big_square.get_left() + DOWN * BIG_SIDE / 2,
             ),
         )
+        funnel.set_z_index(0, family=True)
         big_caption = Text(
             "16 x 16 thread block\nis assigned to\n16 x 16 pixel tile",
             font_size=CAPTION_FONT,
@@ -290,11 +318,9 @@ class blend(Slide):
         ovals_touching.shift(UP * DIAGRAM_SHIFT)
         ovals_outer = _build_ovals(OVALS_OUTER, (green, blue, amber))
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
-        # Funnel lines first, above the ovals, then the enlarged square
-        # under the 16 x 16 caption.
-        funnel.set_z_index(2, family=True)
+        # Keep connectors behind the square outlines at the sharp contacts.
         self.play(Create(funnel), FadeIn(ovals_touching), FadeIn(ovals_outer))
-        self.play(Create(big_square), FadeIn(big_caption))
+        self.play(Create(big_square), Write(big_caption))
 
         # Step 4: the cylinders, the DRAM arrow and the Stage 1 caption.
         shared = _build_cylinder(
@@ -328,10 +354,12 @@ class blend(Slide):
         stage1.shift(UP * DIAGRAM_SHIFT)
         shared.set_z_index(2, family=True)
         self.play(
-            FadeIn(shared),
-            FadeIn(dram),
+            FadeIn(shared[:-1]),
+            FadeIn(dram[:-1]),
             Create(dram_arrow),
-            FadeIn(stage1),
+            Write(shared[-1]),
+            Write(dram[-1]),
+            Write(stage1),
         )
 
         # Step 5: Stage 2 caption, inscribed square, right lines and crop.
@@ -343,41 +371,32 @@ class blend(Slide):
             line_spacing=TEXT_LINE_SPACING,
         ).move_to(CAPTION_TWO_CENTER)
         stage2.shift(UP * DIAGRAM_SHIFT)
-        inscribed = Rectangle(
-            width=INSCRIBED_SIDE,
-            height=INSCRIBED_SIDE,
-            stroke_color=amber,
-            stroke_width=SQUARE_STROKE_WIDTH,
-        ).move_to(INSCRIBED_CENTER)
+        inscribed = _build_square(
+            INSCRIBED_CENTER, INSCRIBED_SIDE, sharp_corners=(2, 3)
+        )
         inscribed.shift(UP * DIAGRAM_SHIFT)
         inscribed.set_z_index(1, family=True)
-        right_square = Rectangle(
-            width=RIGHT_SQUARE_SIDE,
-            height=RIGHT_SQUARE_SIDE,
-            stroke_color=amber,
-            stroke_width=SQUARE_STROKE_WIDTH,
-        ).move_to(RIGHT_SQUARE_CENTER)
+        right_square = _build_square(
+            RIGHT_SQUARE_CENTER, RIGHT_SQUARE_SIDE, sharp_corners=(0, 1)
+        )
         right_square.shift(UP * DIAGRAM_SHIFT)
+        right_square.set_z_index(1, family=True)
         right_lines = VGroup(
-            Line(
-                start=inscribed.get_right() + UP * INSCRIBED_SIDE / 2,
-                end=right_square.get_left() + UP * RIGHT_SQUARE_SIDE / 2,
-                color=amber,
-                stroke_width=SQUARE_STROKE_WIDTH,
+            _build_connector(
+                inscribed.get_right() + UP * INSCRIBED_SIDE / 2,
+                right_square.get_left() + UP * RIGHT_SQUARE_SIDE / 2,
             ),
-            Line(
-                start=inscribed.get_right() + DOWN * INSCRIBED_SIDE / 2,
-                end=right_square.get_left() + DOWN * RIGHT_SQUARE_SIDE / 2,
-                color=amber,
-                stroke_width=SQUARE_STROKE_WIDTH,
+            _build_connector(
+                inscribed.get_right() + DOWN * INSCRIBED_SIDE / 2,
+                right_square.get_left() + DOWN * RIGHT_SQUARE_SIDE / 2,
             ),
         )
-        right_lines.set_z_index(1, family=True)
+        right_lines.set_z_index(0, family=True)
         region = ImageMobject(str(ASSETS_DIR / "blend_region.png"))
         region.height = RIGHT_SQUARE_SIDE - 0.08
         region.move_to(RIGHT_SQUARE_CENTER)
         region.shift(UP * DIAGRAM_SHIFT)
-        self.play(FadeIn(stage2))
+        self.play(Write(stage2))
         self.play(Create(inscribed))
         self.play(Create(right_lines))
         self.play(Create(right_square), FadeIn(region))
@@ -433,10 +452,22 @@ class blend(Slide):
         )
         arrows.shift(UP * DIAGRAM_SHIFT)
         arrows.set_z_index(4, family=True)
-        self.play(FadeOut(number_9), FadeIn(number_10))
+        self.play(Transform(number_9, number_10))
         self.play(
             Create(overlay_box),
-            FadeIn(overlay_text),
+            Write(overlay_text),
             Create(arrows),
         )
         self.wait()
+
+        # Hand off to the throughput show on the same blank white frame.
+        self.wait()
+        self.next_slide(auto_next=True)
+        blank_card = Rectangle(
+            width=config.frame_width + 0.1,
+            height=config.frame_height + 0.1,
+            fill_color=PAPER,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(self.mobjects, blank_card, direction=LEFT)

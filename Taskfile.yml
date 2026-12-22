@@ -3,9 +3,9 @@ version: '3'
 tasks:
   default:
     desc: Build and present the deck
-    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build]
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build]
     cmds:
-      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline blend
+      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline blend throughput
 
   intro-build:
     desc: Render the intro slides incrementally
@@ -134,8 +134,30 @@ tasks:
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/blend.py blend -q h --media_dir media/blend
 
+  throughput-build:
+    desc: Render the peak-throughput slides incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/throughput.py
+      - src/wlceb3dgs_hpg2026_manim/blend.py
+      - assets/blend_region.png
+    generates:
+      - slides/throughput.json
+      - slides/files/throughput/*.mp4
+      - media/throughput/videos/throughput/1080p60/throughput.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/throughput.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/throughput.py throughput -q h --media_dir media/throughput
+
   html:
     desc: Build the deck as a self-contained HTML file
-    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build]
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build]
     cmds:
-      - uv run manim-slides convert --one-file --offline -ctitle="Warp-Level Culling for Efficient Blending in 3D Gaussian Splatting" -cslide_number=true intro toc results toc_how_did_we_know pipeline blend out/index.html
+      - uv run manim-slides convert --one-file --offline -ctitle="Warp-Level Culling for Efficient Blending in 3D Gaussian Splatting" -cslide_number=true intro toc results toc_how_did_we_know pipeline blend throughput out/index.html
