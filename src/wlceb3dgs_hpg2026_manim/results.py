@@ -1,11 +1,9 @@
 """Results slides for the HPG 2026 presentation.
 
 Slide 5 compares rendering throughput across two GPUs; slide 6 shows the
-bit-identical-output proof. Chart colors come from the applied Karma Light
-HC theme (design D2): the theme's primary blue for the baseline bars and
-the theme's secondary green for the Ours bar, arrows and percentage
-labels. The named color constants are read at call time so they resolve
-to the theme palette, never to manim's defaults.
+bit-identical-output proof. Chart colors come from the shared reference palette: chart navy for
+the baseline bars and chart green for the Ours bar, arrows and
+percentage labels.
 """
 
 from __future__ import annotations
@@ -31,13 +29,18 @@ from manim import (
     Write,
 )
 from manim_slides import Slide
-from manim_themes import apply_theme, load_iterm2_theme
-from manim_themes.manim_theme import convert_colors_to_manim_colors
+
+from wlceb3dgs_hpg2026_manim.reference_colors import (
+    CHART_AXIS_GREY,
+    CHART_GREEN,
+    CHART_GREY,
+    CHART_NAVY,
+    INK,
+    PAPER,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
-RESULTS_MEDIA_DIR = REPO_ROOT / "media" / "results"
-THEME_NAME = "Karma Light HC"
 
 # Rendering throughput in FPS, read from the "Teaser" sheet of
 # "SCEB3DGS paper metrics.ods" (columns "RTX 4090" and "RTX 2070 Super"),
@@ -64,7 +67,7 @@ class ChartGroup(NamedTuple):
     axes: VGroup
     """Axis lines, gridlines, tick and category labels, and the subtitle."""
     bars: VGroup
-    """The five method bars; the last (Ours) is the theme's secondary."""
+    """The five method bars; the last (Ours) is chart green."""
     annotations: VGroup
     """The percentage label and the arrow pointing at the Ours bar."""
 
@@ -101,20 +104,22 @@ def build_bar_chart(
                 Line(
                     start=(0, y, 0),
                     end=(PLOT_WIDTH, y, 0),
-                    color=m.GREY_C,
+                    color=CHART_GREY,
                     stroke_width=1,
                     stroke_opacity=0.4,
                 )
             )
         tick_labels.add(
-            Text(f"{tick:,}", font_size=24).move_to((-0.2, y, 0), aligned_edge=RIGHT)
+            Text(f"{tick:,}", font_size=24, color=INK).move_to(
+                (-0.2, y, 0), aligned_edge=RIGHT
+            )
         )
 
     category_labels = VGroup()
     x_ticks = VGroup()
     for i, method in enumerate(METHODS):
         center = (i + 0.5) * slot
-        label = Text(method, font_size=24).rotate(45 * m.DEGREES)
+        label = Text(method, font_size=24, color=INK).rotate(45 * m.DEGREES)
         # Anchor the text's tail (its upper-right end) at the bar base so
         # the label hangs down-left instead of drifting right of the bar.
         label.move_to((center, -0.12, 0), aligned_edge=UP + RIGHT)
@@ -123,23 +128,26 @@ def build_bar_chart(
             Line(
                 start=(center, 0, 0),
                 end=(center, -0.1, 0),
-                color=m.GREY_E,
+                color=CHART_AXIS_GREY,
                 stroke_width=1.5,
             )
         )
 
     axis_lines = VGroup(
         Line(
-            start=(0, 0, 0), end=(0, PLOT_HEIGHT, 0), color=m.GREY_E, stroke_width=1.5
+            start=(0, 0, 0),
+            end=(0, PLOT_HEIGHT, 0),
+            color=CHART_AXIS_GREY,
+            stroke_width=1.5,
         ),
         Line(
             start=(0, 0, 0),
             end=(PLOT_WIDTH, 0, 0),
-            color=m.GREY_E,
+            color=CHART_AXIS_GREY,
             stroke_width=1.5,
         ),
     )
-    subtitle_text = Text(subtitle, font_size=30).move_to(
+    subtitle_text = Text(subtitle, font_size=30, color=INK).move_to(
         (PLOT_WIDTH / 2, PLOT_HEIGHT + 0.55, 0)
     )
     axes = VGroup(
@@ -153,7 +161,7 @@ def build_bar_chart(
                 height=value * scale,
                 fill_opacity=1,
                 stroke_width=0,
-                color=m.GREEN if i == len(values) - 1 else m.BLUE,
+                color=CHART_GREEN if i == len(values) - 1 else CHART_NAVY,
             ).move_to(((i + 0.5) * slot, value * scale / 2, 0))
             for i, value in enumerate(values)
         )
@@ -164,14 +172,14 @@ def build_bar_chart(
         f"+{percentage}%",
         font_size=36,
         weight=m.BOLD,
-        color=m.GREEN,
+        color=CHART_GREEN,
     ).move_to((PLOT_WIDTH - 3.15, arrow_y, 0), aligned_edge=RIGHT)
     arrow = m.Arrow(
         start=(PLOT_WIDTH - 2.95, arrow_y, 0),
         end=(PLOT_WIDTH - 0.8, arrow_y, 0),
         buff=0,
         stroke_width=10,
-        color=m.GREEN,
+        color=CHART_GREEN,
     )
     annotations = VGroup(percentage_text, arrow)
 
@@ -183,11 +191,8 @@ class results(Slide):
 
     def construct(self) -> None:
         """Animate the two charts, wipe to slide 6, and close on a black card."""
-        apply_theme(self, THEME_NAME, themes_dir=RESULTS_MEDIA_DIR / "themes")
-        palette = convert_colors_to_manim_colors(
-            load_iterm2_theme(THEME_NAME, themes_dir=RESULTS_MEDIA_DIR / "themes")
-        )
-        on_image = palette["Background Color"]
+        self.camera.background_color = PAPER
+        on_image = PAPER
 
         chart_4090 = build_bar_chart(
             "RTX 4090", FPS_RTX_4090, (0, 300, 600, 900, 1200), percentage=PCT_RTX_4090
@@ -202,8 +207,10 @@ class results(Slide):
         chart_2070_group = VGroup(*chart_2070).shift((0.9, -1.9, 0))
         charts = VGroup(chart_4090_group, chart_2070_group)
 
-        title_5 = Text("Faster rendering FPS", font_size=48).to_edge(UP, buff=0.5)
-        number_5 = Text("5", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)
+        title_5 = Text("Faster rendering FPS", font_size=48, color=INK).to_edge(
+            UP, buff=0.5
+        )
+        number_5 = Text("5", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
         slide_5 = VGroup(number_5, title_5, charts)
 
         # Phase 1: axes in. Phase 2: bars grow from the x-axis. Phase 3:
@@ -232,7 +239,9 @@ class results(Slide):
         photo.width = 7.57
         photo.height = 5.29
         photo.move_to(DOWN * 0.35)
-        title = Text("Bit-identical output!", font_size=48).to_edge(UP, buff=0.55)
+        title = Text("Bit-identical output!", font_size=48, color=INK).to_edge(
+            UP, buff=0.55
+        )
         split = Line(
             start=photo.get_top(),
             end=photo.get_bottom(),
@@ -244,20 +253,20 @@ class results(Slide):
         box_left = Rectangle(
             width=3.48,
             height=box_height,
-            fill_color=palette["Foreground Color"],
+            fill_color=INK,
             fill_opacity=0.55,
             stroke_width=0,
         ).move_to((-1.86, box_top - box_height / 2, 0))
         box_right = Rectangle(
             width=3.48,
             height=box_height,
-            fill_color=palette["Foreground Color"],
+            fill_color=INK,
             fill_opacity=0.55,
             stroke_width=0,
         ).move_to((1.86, box_top - box_height / 2, 0))
 
         def label(method: str) -> VGroup:
-            """Two left-aligned theme-background lines for one PSNR box."""
+            """Two left-aligned paper lines for one PSNR box."""
             return VGroup(
                 Text(method, font_size=32, weight=m.BOLD, color=on_image),
                 Text(f"PSNR:  {PSNR}", font_size=32, weight=m.BOLD, color=on_image),
@@ -266,21 +275,21 @@ class results(Slide):
         labels = VGroup(label("Faster-GS"), label("Ours"))
         for box, text in zip((box_left, box_right), labels):
             text.move_to(box.get_left() + RIGHT * 0.3, aligned_edge=LEFT)
-        number_6 = Text("6", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)
+        number_6 = Text("6", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
         slide_6 = Group(title, photo, split, box_left, box_right, labels, number_6)
 
         self.wipe(slide_5, slide_6, direction=LEFT)
         self.wait()
         self.next_slide(auto_next=True)
 
-        # Full-frame black card - the inverted agenda palette's background -
+        # Full-frame black card - explicit ink -
         # slightly oversized so the frame-edge rasterization seam stays
         # hidden. Wiping it in keeps the final frame fully black, hiding the
         # cut into the agenda-return slide.
         black_card = Rectangle(
             width=m.config.frame_width + 0.1,
             height=m.config.frame_height + 0.1,
-            fill_color=palette["Foreground Color"],
+            fill_color=INK,
             fill_opacity=1,
             stroke_width=0,
         )

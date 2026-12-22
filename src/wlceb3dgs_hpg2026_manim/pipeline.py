@@ -25,12 +25,17 @@ from manim import (
     config,
 )
 from manim_slides import Slide
-from manim_themes import apply_theme, load_iterm2_theme
-from manim_themes.manim_theme import convert_colors_to_manim_colors
+
+from wlceb3dgs_hpg2026_manim.reference_colors import (
+    INK,
+    PAPER,
+    PIPELINE_BLEND_FILL,
+    PIPELINE_BLEND_STROKE,
+    PIPELINE_FILL,
+    PIPELINE_STROKE,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PIPELINE_MEDIA_DIR = REPO_ROOT / "media" / "pipeline"
-THEME_NAME = "Karma Light HC"
 
 BLOCK_NAMES = ("Preprocess", "Sort", "Distribute", "Blend")
 """The four pipeline stages, in runtime order."""
@@ -60,26 +65,11 @@ class PipelineSlide(NamedTuple):
     """Bottom-right slide number."""
 
 
-def apply_pipeline_theme(scene: Slide) -> tuple[ManimColor, ManimColor]:
-    """Apply the Karma Light HC theme and return its palette colors.
-
-    :param scene: the manim-slides scene to theme.
-    :return: the (foreground, background) palette colors used for text and
-        block labels respectively.
-    """
-    apply_theme(scene, THEME_NAME, themes_dir=PIPELINE_MEDIA_DIR / "themes")
-    palette = convert_colors_to_manim_colors(
-        load_iterm2_theme(THEME_NAME, themes_dir=PIPELINE_MEDIA_DIR / "themes")
-    )
-    return palette["Foreground Color"], palette["Background Color"]
-
-
 def build_pipeline(foreground: ManimColor, label_color: ManimColor) -> PipelineSlide:
     """Build the pipeline slide mobjects without animating them.
 
-    :param foreground: theme foreground color for title, caption and slide
-        number.
-    :param label_color: theme background color for the block labels.
+    :param foreground: ink color for title, caption and slide number.
+    :param label_color: paper color for the block labels.
     :return: the slide's mobjects with handles for animation.
     """
     title = Text("Blend stage takes a while", font_size=52, color=foreground)
@@ -87,9 +77,9 @@ def build_pipeline(foreground: ManimColor, label_color: ManimColor) -> PipelineS
 
     caption = Text("Render pipeline runtime", font_size=30, color=foreground)
 
-    # The last stage carries the theme's gold accent rung (design D2).
-    base = (m.BLUE_A, m.BLUE_E)
-    accent = (m.GOLD_A, m.GOLD_E)
+    # The last stage carries the reference chart-orange highlight rung.
+    base = (PIPELINE_FILL, PIPELINE_STROKE)
+    accent = (PIPELINE_BLEND_FILL, PIPELINE_BLEND_STROKE)
     blocks = []
     for index, (name, fraction) in enumerate(zip(BLOCK_NAMES, BLOCK_FRACTIONS)):
         fill, stroke = accent if index == len(BLOCK_NAMES) - 1 else base
@@ -122,7 +112,7 @@ def _build_block(
     :param name: the stage name shown on the block.
     :param width: block width in manim units.
     :param height: block height in manim units.
-    :param label_color: theme background color for the label.
+    :param label_color: paper color for the label.
     :param fill: theme fill color for the rectangle.
     :param stroke: theme stroke color for the rectangle.
     :return: the rectangle and label as one group.
@@ -147,8 +137,8 @@ class pipeline(Slide):
 
     def construct(self) -> None:
         """Fade the chrome in, then draw the blocks left to right as progress."""
-        foreground, label_color = apply_pipeline_theme(self)
-        slide = build_pipeline(foreground, label_color)
+        self.camera.background_color = PAPER
+        slide = build_pipeline(INK, PAPER)
         # Fade the chrome in after the hard cut from the recap's white page:
         # frame 0 is the same white, so the cut is invisible and the text
         # eases in instead of popping.
@@ -157,7 +147,7 @@ class pipeline(Slide):
             self.play(DrawBorderThenFill(block, run_time=BLOCK_RUN_TIME))
 
         # Hold the finished slide, then close on a full-frame blank card in
-        # the theme's background color: slightly oversized so the frame-edge
+        # paper: slightly oversized so the frame-edge
         # rasterization seam stays hidden, and auto-advanced so the player's
         # hard cut to the blend show lands on slide 9's identical blank first
         # frame (design D1 of the blend-kernel-slides change).
@@ -166,7 +156,7 @@ class pipeline(Slide):
         blank_card = Rectangle(
             width=config.frame_width + 0.1,
             height=config.frame_height + 0.1,
-            fill_color=label_color,
+            fill_color=PAPER,
             fill_opacity=1,
             stroke_width=0,
         )

@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from manim import (
-    BLACK,
     BOLD,
     DOWN,
     ITALIC,
@@ -20,11 +19,11 @@ from manim import (
     config,
 )
 from manim_slides import Slide
-from manim_themes import apply_theme
+
+from wlceb3dgs_hpg2026_manim.reference_colors import INK, PAPER
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
-INTRO_MEDIA_DIR = REPO_ROOT / "media" / "intro"
 
 
 class intro(Slide):
@@ -34,24 +33,22 @@ class intro(Slide):
 
     def construct(self) -> None:
         """Build the opening slides and the black transition, wiping between them."""
-        apply_theme(
-            self,
-            "Karma Light HC",
-            themes_dir=INTRO_MEDIA_DIR / "themes",
-        )
+        self.camera.background_color = PAPER
 
         title = VGroup(
-            Text("Warp-Level Culling for Efficient Blending", font_size=38),
-            Text("in 3D Gaussian Splatting", font_size=38),
+            Text("Warp-Level Culling for Efficient Blending", font_size=38, color=INK),
+            Text("in 3D Gaussian Splatting", font_size=38, color=INK),
         ).arrange(DOWN, buff=0.4)
         authors = Text(
             "Kenneth J. Yang¹, George Drettakis²,³, Gilbert Bernstein¹",
             font_size=24,
+            color=INK,
             t2w={"Kenneth J. Yang": BOLD},
         )
         affiliations = Text(
             "University of Washington¹, Inria², Université Côte d’Azur³",
             font_size=22,
+            color=INK,
         )
         authors_affiliations = VGroup(authors, affiliations).arrange(DOWN, buff=0.3)
         title_text = VGroup(title, authors_affiliations).arrange(DOWN, buff=1.0)
@@ -75,12 +72,14 @@ class intro(Slide):
         title_group = Group(title_text, logos)
 
         second_lines = VGroup(
-            Text("3DGS is important", font_size=44),
-            Text("We made rendering faster", font_size=36, weight=BOLD),
-            Text("Without changing the output.", font_size=36, slant=ITALIC),
+            Text("3DGS is important", font_size=44, color=INK),
+            Text("We made rendering faster", font_size=36, weight=BOLD, color=INK),
+            Text("Without changing the output.", font_size=36, slant=ITALIC, color=INK),
         ).arrange(DOWN, buff=0.55)
         second_lines.move_to(UP * 0.5)
-        slide_number = Text("2", font_size=28).to_corner(DOWN + RIGHT, buff=0.35)
+        slide_number = Text("2", font_size=28, color=INK).to_corner(
+            DOWN + RIGHT, buff=0.35
+        )
         second_group = VGroup(second_lines, slide_number)
 
         # manim-slides drops slide boundaries with no animations, so hold
@@ -99,7 +98,7 @@ class intro(Slide):
         black_slide = Rectangle(
             width=config.frame_width + 0.1,
             height=config.frame_height + 0.1,
-            fill_color=BLACK,
+            fill_color=INK,
             fill_opacity=1,
             stroke_width=0,
         )

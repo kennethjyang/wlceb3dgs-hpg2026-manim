@@ -55,7 +55,7 @@ Follow the [OWASP Top 10](https://owasp.org/www-project-top-10/) for every piece
 
 ## 2. Project Context
 
-This is a **Manim Community Edition (ManimCE) presentation project**. It uses `manim`, `manim-slides`, and `manim-themes` to build and present animated slides.
+This is a **Manim Community Edition (ManimCE) presentation project**. It uses `manim` and `manim-slides` to build and present animated slides.
 
 ### 2.0 Expected Project Layout
 
@@ -89,7 +89,7 @@ For development the sibling directory `~/Documents/WLCEB3DGS Paper Assets` conta
 ### 2.3 Design rules
 
 - Put slide numbers in the bottom right.
-- Use theme colors instead of the reference presentation colors.
+- Use the shared reference palette (`src/wlceb3dgs_hpg2026_manim/reference_colors.py`), extracted from the reference presentation, instead of scene-local colors.
 
 ---
 
@@ -146,7 +146,8 @@ ManimCE scene rendering is synchronous by default. If async code is introduced, 
 
 ### 4.3 Theming
 
-- Use `manim-themes` for shared visual styling rather than duplicating theme definitions.
+- Take every scene color from the shared reference palette (`reference_colors.py`); no hex literals in scene modules and no theme plugin.
+- Set scene backgrounds explicitly from the palette.
 - Keep presentation-wide colors, fonts, and layout consistent.
 
 ---
