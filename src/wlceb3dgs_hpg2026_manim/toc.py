@@ -1,9 +1,8 @@
 """Agenda ("In this talk…") slides for the HPG 2026 presentation.
 
-The agenda slides invert the Karma Light HC palette on purpose: the
-theme's foreground (black) becomes the background and the theme's
-background (white) becomes the text color, for contrast against the
-light opening slides.
+The agenda slides invert the light palette on purpose: the reference
+ink (black) is the background and paper (white) is the text color, for
+contrast against the light opening slides.
 """
 
 from __future__ import annotations
@@ -14,12 +13,10 @@ from typing import NamedTuple
 import manim as m
 from manim import DOWN, LEFT, RIGHT, UP, Line, ManimColor, Polygon, Text, VGroup
 from manim_slides import Slide
-from manim_themes import apply_theme, load_iterm2_theme
-from manim_themes.manim_theme import convert_colors_to_manim_colors
+
+from wlceb3dgs_hpg2026_manim.reference_colors import AGENDA_BLUE, INK, PAPER
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TOC_MEDIA_DIR = REPO_ROOT / "media" / "toc"
-THEME_NAME = "Karma Light HC"
 
 AGENDA_ITEMS = (
     "1. How much faster?",
@@ -43,29 +40,11 @@ class AgendaGroup(NamedTuple):
     """Block arrow pointing at an item, when the builder was asked for one."""
 
 
-def apply_inverted_theme(scene: Slide) -> ManimColor:
-    """Apply the Karma Light HC theme to *scene* and invert its palette.
-
-    The scene background becomes the theme's foreground and the returned
-    color (the theme's background) is the color agenda content should use,
-    so the slides read as a deliberate dark counterpart of the intro.
-
-    :param scene: the manim-slides scene to theme.
-    :return: the color to render agenda content in.
-    """
-    apply_theme(scene, THEME_NAME, themes_dir=TOC_MEDIA_DIR / "themes")
-    palette = convert_colors_to_manim_colors(
-        load_iterm2_theme(THEME_NAME, themes_dir=TOC_MEDIA_DIR / "themes")
-    )
-    scene.camera.background_color = palette["Foreground Color"]  # pyrefly: ignore
-    return palette["Background Color"]
-
-
 def block_arrow(target: m.Mobject, gap: float = 0.2) -> Polygon:
     """Build a filled block arrow pointing left at *target*.
 
     The silhouette is a PowerPoint-style block arrow (rectangular shaft
-    plus triangular head) in the applied theme's primary blue.
+    plus triangular head) in the reference agenda blue.
 
     :param target: the mobject the arrow should point at.
     :param gap: horizontal distance between the arrow tip and *target*.
@@ -84,7 +63,7 @@ def block_arrow(target: m.Mobject, gap: float = 0.2) -> Polygon:
         (head, -shaft / 2, 0),
         (head, -height / 2, 0),
     )
-    arrow = Polygon(*points, stroke_width=0, fill_opacity=1, color=m.BLUE_A)
+    arrow = Polygon(*points, stroke_width=0, fill_opacity=1, color=AGENDA_BLUE)
     arrow.next_to(target, RIGHT, buff=gap)
     return arrow
 
@@ -98,8 +77,7 @@ def build_agenda(
     """Build one agenda slide: title, items, slide number and footer rule.
 
     :param slide_number: the number shown in the bottom-right corner.
-    :param foreground: the color for all content, from
-        :func:`apply_inverted_theme`.
+    :param foreground: the color for all content (paper on ink).
     :param arrow_target: optional index into :data:`AGENDA_ITEMS`; when
         given, a block arrow pointing at that item is included.
     :return: the slide's mobjects with handles for animation.
@@ -134,8 +112,8 @@ class toc(Slide):
         """Draw the number-3 agenda in after the hard cut, morph into slide 4,
         then - once the presenter advances - push the agenda off to a white
         page that auto-advances into the results module."""
-        foreground = apply_inverted_theme(self)
-        agenda = build_agenda(3, foreground)
+        self.camera.background_color = INK
+        agenda = build_agenda(3, PAPER)
         # The hard cut from the intro's black slide lands on the static
         # chrome; only the title and items draw in (design D3). The Write
         # animations also keep this first slide from being dropped.
@@ -143,7 +121,7 @@ class toc(Slide):
         self.play(m.Write(agenda.title), m.Write(agenda.items))
         self.next_slide()
 
-        number_4 = Text("4", font_size=28, color=foreground).move_to(agenda.number)
+        number_4 = Text("4", font_size=28, color=PAPER).move_to(agenda.number)
         arrow = block_arrow(agenda.items[0])
         self.play(m.Transform(agenda.number, number_4), m.DrawBorderThenFill(arrow))
         self.next_slide(auto_next=True)
@@ -153,7 +131,7 @@ class toc(Slide):
         white_page = m.Rectangle(
             width=m.config.frame_width + 0.1,
             height=m.config.frame_height + 0.1,
-            fill_color=foreground,
+            fill_color=PAPER,
             fill_opacity=1,
             stroke_width=0,
         )
@@ -167,7 +145,7 @@ class toc(Slide):
 class toc_how_did_we_know(Slide):
     """Re-show the agenda after the results to re-mark the talk section.
 
-    Reproduces reference slide 7 on the inverted palette: the number-7 agenda
+    Reproduces reference slide 7 on the ink/paper palette: the number-7 agenda
     with the block arrow on the second item, held fully formed - the audience
     has already seen this slide - then wiped to the white page that hands the
     deck over to the pipeline module.
@@ -176,8 +154,8 @@ class toc_how_did_we_know(Slide):
     def construct(self) -> None:
         """Hold the static agenda, then wipe it to a white page that
         auto-advances into the pipeline presentation."""
-        foreground = apply_inverted_theme(self)
-        agenda = build_agenda(7, foreground, arrow_target=1)
+        self.camera.background_color = INK
+        agenda = build_agenda(7, PAPER, arrow_target=1)
         assert agenda.arrow is not None  # arrow_target=1 always builds one
         content = VGroup(
             agenda.title, agenda.items, agenda.number, agenda.rule, agenda.arrow
@@ -195,7 +173,7 @@ class toc_how_did_we_know(Slide):
         white_page = m.Rectangle(
             width=m.config.frame_width + 0.1,
             height=m.config.frame_height + 0.1,
-            fill_color=foreground,
+            fill_color=PAPER,
             fill_opacity=1,
             stroke_width=0,
         )

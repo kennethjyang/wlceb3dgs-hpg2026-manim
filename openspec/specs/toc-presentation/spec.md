@@ -31,13 +31,15 @@ a thin horizontal rule spanning the full bottom edge of the frame.
 - **THEN** its title is centered at the top, its items are left-aligned below, and a thin rule runs across the bottom edge, as in the source slides
 
 ### Requirement: Inverted dark palette
-The agenda slides SHALL invert the applied theme's foreground and background colors
-on purpose for contrast: a black background with white foreground text, against the
-white-background light palette of the opening slides.
+The agenda slides SHALL use explicit reference colors on purpose for
+contrast: a black background with white foreground text, against the
+white-background light palette of the opening slides. No theme plugin
+SHALL be applied to the scene.
 
 #### Scenario: Contrast against the opening slides
 - **WHEN** the agenda presentation is rendered
-- **THEN** both agenda slides use a black background and white text, the inverse of the opening slides' palette
+- **THEN** both agenda slides use a black background and white text, the
+  inverse of the opening slides' palette
 
 ### Requirement: Slide numbering
 The first agenda slide SHALL display `3` and the second agenda slide SHALL display
@@ -48,9 +50,10 @@ The first agenda slide SHALL display `3` and the second agenda slide SHALL displ
 - **THEN** the first agenda slide shows `3` and the second shows `4`, each in the bottom-right corner
 
 ### Requirement: Section marker arrow
-The second agenda slide SHALL display a filled block arrow pointing at the first
-item ("How much faster?"), drawn in after that slide appears, colored with the
-applied theme's primary blue. The first agenda slide SHALL have no arrow.
+The second agenda slide SHALL display a filled block arrow pointing at
+the first item ("How much faster?"), drawn in after that slide appears,
+colored with the reference deck's blue (the blue used by the reference
+agenda arrow). The first agenda slide SHALL have no arrow.
 
 #### Scenario: Arrow absent on first agenda slide
 - **WHEN** the first agenda slide is reached
@@ -58,7 +61,8 @@ applied theme's primary blue. The first agenda slide SHALL have no arrow.
 
 #### Scenario: Arrow drawn on second agenda slide
 - **WHEN** the second agenda slide is reached
-- **THEN** a block arrow in the theme's primary blue is drawn in beside the first item, pointing left at "How much faster?"
+- **THEN** a block arrow in the reference deck's blue is drawn in beside
+  the first item, pointing left at "How much faster?"
 
 ### Requirement: Hard cut from the opening slides
 Advancing from the black transitional slide to the first agenda slide SHALL be a hard cut with no transition animation at the boundary, triggered automatically when the black transitional slide finishes playing.
@@ -124,17 +128,18 @@ the first results slide so that its title draws in without interaction.
 - **THEN** the player advances automatically to the first results slide and its title draws in without further interaction
 
 ### Requirement: Mid-talk agenda return slide
-After the results presentation, the deck SHALL show the agenda again as its own
-scene, reproducing reference slide 7: the same centered title "In this talk…"
-and the same three numbered items on the inverted black background, a filled
-block arrow in the theme's primary blue pointing left at the second item, the
-slide number 7 in the bottom-right corner, and the full-width bottom rule.
+After the results presentation, the deck SHALL show the agenda again as
+its own scene, reproducing reference slide 7: the same centered title
+"In this talk…" and the same three numbered items on the explicit black
+background, a filled block arrow in the reference deck's blue pointing
+left at the second item, the slide number 7 in the bottom-right corner,
+and the full-width bottom rule.
 
 #### Scenario: Slide content when reached
 - **WHEN** the agenda-return slide is reached after the results presentation
-- **THEN** it shows the title, the three numbered items, a block arrow beside
-  the second item pointing left at it, the number 7 in the bottom-right
-  corner, and the bottom rule, on the black background
+- **THEN** it shows the title, the three numbered items, a block arrow
+  beside the second item pointing left at it, the number 7 in the
+  bottom-right corner, and the bottom rule, on the black background
 
 ### Requirement: Agenda-return fade-in entrance
 When the cut from the black transitional card lands on the agenda-return

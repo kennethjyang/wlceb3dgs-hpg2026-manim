@@ -33,11 +33,15 @@ The opening slides SHALL use the source slides’ text emphasis: centered, regul
 - **THEN** "3DGS is important" is regular, "We made rendering faster" is bold, and "Without changing the output." is italic
 
 ### Requirement: Black-on-white light theme
-The opening slides SHALL use the Karma Light HC color theme with a white background and black foreground text and logos.
+The opening slides SHALL use explicit reference colors: a white
+background and black foreground text and logos, matching the reference
+deck's title and second slides. No theme plugin SHALL be applied to
+the scene.
 
 #### Scenario: Themed presentation
 - **WHEN** the intro presentation is rendered
-- **THEN** both slides use the Karma Light HC white background and black foreground palette
+- **THEN** both slides use the explicit white background and black
+  foreground of the reference deck
 
 ### Requirement: Wipe transition
 The transition from the title slide to the second slide SHALL be a wipe that moves the outgoing and incoming content across the frame.

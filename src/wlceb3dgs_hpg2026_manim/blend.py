@@ -3,8 +3,7 @@
 Rebuilds reference slide 9 ("Faster-GS's blend kernel") as one auto-playing
 slide whose steps build in sequence, entered from the pipeline show's closing
 blank card, plus reference slide 13's rejection overlay as slide 10, reached
-with a single presenter click. All colors derive from the Karma Light HC
-theme; layout coordinates derive from the reference deck's ODP source
+with a single presenter click. All colors come from the shared reference palette; layout coordinates derive from the reference deck's ODP source
 ("HPG Talk.odp", slides 9 and 13), converted from centimetres to manim units
 with x' = (x - 14) * 14.2222 / 28 and y' = (7.875 - y) * 14.2222 / 28.
 """
@@ -31,13 +30,18 @@ from manim import (
     VGroup,
 )
 from manim_slides import Slide
-from manim_themes import apply_theme, load_iterm2_theme
-from manim_themes.manim_theme import convert_colors_to_manim_colors
+
+from wlceb3dgs_hpg2026_manim.reference_colors import (
+    DIAGRAM_BLUE,
+    DIAGRAM_GREEN,
+    DIAGRAM_YELLOW,
+    INK,
+    PAPER,
+    REJECTION_RED,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
-BLEND_MEDIA_DIR = REPO_ROOT / "media" / "blend"
-THEME_NAME = "Karma Light HC"
 
 # Crop boxes in source-pixel coordinates of assets/bicycle.png: the faded-edge
 # tile is the reference slide's photo frame (4.78 x 5.091 cm, near square);
@@ -216,16 +220,13 @@ class blend(Slide):
 
     def construct(self) -> None:
         """Build slide 9's steps, then slide 10's overlay on one click."""
-        apply_theme(self, THEME_NAME, themes_dir=BLEND_MEDIA_DIR / "themes")
-        palette = convert_colors_to_manim_colors(
-            load_iterm2_theme(THEME_NAME, themes_dir=BLEND_MEDIA_DIR / "themes")
-        )
-        amber = palette["Ansi 3 Color"]
-        blue = palette["Ansi 4 Color"]
-        green = palette["Ansi 2 Color"]
-        red = palette["Ansi 1 Color"]
-        foreground = palette["Foreground Color"]
-        background = palette["Background Color"]
+        self.camera.background_color = PAPER
+        amber = DIAGRAM_YELLOW
+        blue = DIAGRAM_BLUE
+        green = DIAGRAM_GREEN
+        red = REJECTION_RED
+        foreground = INK
+        background = PAPER
 
         # Slide 9 opens on the blank frame handed off from the pipeline show;
         # the title and the faded-edge crop fade in together (design D1).

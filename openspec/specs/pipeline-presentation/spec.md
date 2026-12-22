@@ -26,17 +26,18 @@ and the caption "Render pipeline runtime" beneath the bar.
   wider than Sort, matching the reference proportions
 
 ### Requirement: Theme-derived colors
-The pipeline presentation SHALL derive all colors from the applied Karma Light
-HC theme palette, with no hardcoded reference-presentation hexes: block
-strokes from the theme's dark blue rung at a thicker stroke width, block fills
-from a lighter rung, the Blend fill and stroke from the theme's gold accent
-ladder, block labels in the palette background color, and title, caption, and
-slide number in the palette foreground color.
+The pipeline presentation SHALL color every object from the shared
+reference palette, extracted from the reference deck's slide-8 runtime
+bar. Block strokes and fills use the bar's dark and light rungs at a
+thicker stroke width; the Blend fill and stroke use the bar's highlight
+color. Block labels are white; title, caption, and slide number are
+black on the explicit white background.
+No color SHALL be taken from a theme plugin.
 
 #### Scenario: No reference hexes in source
 - **WHEN** the pipeline scene module is inspected
-- **THEN** every color traces to the applied theme palette or its `apply_theme`
-  overrides, with no literal reference-deck hex codes
+- **THEN** every color traces to the shared reference palette, with no
+  literal hex codes in the module and no theme-plugin dependency
 
 #### Scenario: Blend block reads as an accent
 - **WHEN** the rendered slide is viewed

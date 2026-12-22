@@ -561,15 +561,6 @@ pyside6-full = [
 ]
 
 [[package]]
-name = "manim-themes"
-version = "0.2.0"
-source = { git = "https://github.com/kennethjyang/manim-themes.git#28614e9beea45ecf263803ae596015654b2364d6" }
-dependencies = [
-    { name = "manim" },
-    { name = "requests" },
-]
-
-[[package]]
 name = "manimpango"
 version = "0.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1726,7 +1717,6 @@ source = { editable = "." }
 dependencies = [
     { name = "manim" },
     { name = "manim-slides", extra = ["pyside6-full"] },
-    { name = "manim-themes" },
     { name = "typst" },
 ]
 
@@ -1741,7 +1731,6 @@ dev = [
 requires-dist = [
     { name = "manim", specifier = ">=0.22.1" },
     { name = "manim-slides", extras = ["pyside6-full"], specifier = ">=5.7.1" },
-    { name = "manim-themes", git = "https://github.com/kennethjyang/manim-themes.git" },
     { name = "typst", specifier = ">=0.15.2" },
 ]
 
