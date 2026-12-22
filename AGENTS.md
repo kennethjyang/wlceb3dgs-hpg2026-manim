@@ -222,6 +222,14 @@ Use the ManimCE CLI through `uv run manim` to render changed scenes. Visual veri
 
 Code that can never execute is a smell. Remove dead code to avoid confusion and unnecessary complexity.
 
+### 6.7 Parallel builds (Taskfile)
+
+- **Use Taskfile aggregators for full builds; never hand-roll a sequential render loop.** `default` and `html` declare `parallel: true` on their `deps`, so all seven `*-build` tasks run concurrently and the aggregator's own command (`present` / `convert`) waits until every dep finishes.
+- **Parallelism is safe only because builds are isolated.** Each `*-build` writes its own `--media_dir media/<scene>`, its own `slides/<scene>.json` manifest, and its own `slides/files/<scene>/` output, and declares `sources` / `generates` / `status` so unchanged scenes are skipped incrementally. Never add a parallel dep that shares a `--media_dir`, manifest, or output directory with another, and never render two scenes into the same `media_dir` from separate shells.
+- **Shared sources are read-only, not shared state.** `toc.py` feeds two builds and `throughput-build` lists `blend.py` as a source; that is safe in parallel because builds only read sources. A new dep relationship on a shared *output* requires serializing those tasks (drop `parallel: true` or split the dep chain), not hoping for luck.
+- **Agent development loop:** for a single-scene change, run only `uv run task <scene>-build` (e.g. `uv run task blend-build`); for a full-deck check, run `uv run task html` (or `uv run task default`) and let `parallel: true` do the fan-out. Do not invoke `uv run manim-slides render` directly for a full build, and do not serialize per-scene renders one after another when the aggregator already parallelizes them.
+- **Independent checks may run concurrently** with a build (e.g. `uv run ruff check .` and `uv run pyrefly check` alongside `uv run task <scene>-build`) only because they write no scene outputs; keep the render itself the only writer of `media/`, `slides/`, and `out/`.
+
 ---
 
 ## 7. Session Learnings
@@ -231,6 +239,10 @@ Discovery notes about the codebase.
 ### 7.1 README is the source of truth for project layout
 
 The `README.md` may show a more up-to-date presentation structure. When in doubt, use it to verify the layout in section 2.0. Use `pyproject.toml` for the authoritative dependency and tooling configuration.
+
+### 7.2 Parallel builds were already structurally safe
+
+The aggregators listed all `*-build` deps but ran them serially (no `parallel: true`). Each build's per-scene `--media_dir` and manifest made the deps independent, so enabling `parallel: true` on `default` and `html` changed scheduling only — no build logic, paths, or ordering of `present` / `convert` arguments.
 
 ---
 
@@ -245,3 +257,4 @@ The `README.md` may show a more up-to-date presentation structure. When in doubt
 - [ ] Dependency changes use `uv` only.
 - [ ] Tasks are run with `uv run task` when a go-task definition applies.
 - [ ] Changed ManimCE scenes are rendered and visually checked when possible.
+- [ ] Full builds go through `uv run task html` / `uv run task default` (parallel deps), not a sequential per-scene render loop; single-scene changes use `uv run task <scene>-build`.

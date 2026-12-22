@@ -65,7 +65,9 @@ class ChartGroup(NamedTuple):
     """One bar chart split into the sub-groups animated per phase (D3)."""
 
     axes: VGroup
-    """Axis lines, gridlines, tick and category labels, and the subtitle."""
+    """Axis lines, gridlines, tick marks, and x-ticks."""
+    labels: VGroup
+    """Y-tick and category labels plus the chart subtitle."""
     bars: VGroup
     """The five method bars; the last (Ours) is chart green."""
     annotations: VGroup
@@ -150,9 +152,8 @@ def build_bar_chart(
     subtitle_text = Text(subtitle, font_size=30, color=INK).move_to(
         (PLOT_WIDTH / 2, PLOT_HEIGHT + 0.55, 0)
     )
-    axes = VGroup(
-        axis_lines, gridlines, tick_labels, category_labels, x_ticks, subtitle_text
-    )
+    axes = VGroup(axis_lines, gridlines, x_ticks)
+    labels = VGroup(tick_labels, category_labels, subtitle_text)
 
     bars = VGroup(
         *(
@@ -183,7 +184,7 @@ def build_bar_chart(
     )
     annotations = VGroup(percentage_text, arrow)
 
-    return ChartGroup(axes, bars, annotations)
+    return ChartGroup(axes, labels, bars, annotations)
 
 
 class results(Slide):
@@ -213,13 +214,18 @@ class results(Slide):
         number_5 = Text("5", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
         slide_5 = VGroup(number_5, title_5, charts)
 
-        # Phase 1: axes in. Phase 2: bars grow from the x-axis. Phase 3:
-        # arrow and percentages drawn in. Both charts together per phase.
+        # Phase 1: axes fade in, then all chart text is written. Phase 2:
+        # bars grow from the x-axis. Phase 3: annotations draw in.
         self.add(number_5)
         # Slide 5 opens on the hard cut from the agenda's white page: the
         # title draws in first, then the chart phases follow.
         self.play(Write(title_5))
-        self.play(FadeIn(chart_4090.axes), FadeIn(chart_2070.axes))
+        self.play(
+            FadeIn(chart_4090.axes),
+            FadeIn(chart_2070.axes),
+            Write(chart_4090.labels),
+            Write(chart_2070.labels),
+        )
         # Each bar grows on its own baseline-anchored animation; the group
         # is never scaled as a unit. Both charts stay synchronized.
         self.play(
@@ -229,8 +235,8 @@ class results(Slide):
         self.play(
             DrawBorderThenFill(chart_4090.annotations[1]),
             DrawBorderThenFill(chart_2070.annotations[1]),
-            FadeIn(chart_4090.annotations[0]),
-            FadeIn(chart_2070.annotations[0]),
+            Write(chart_4090.annotations[0]),
+            Write(chart_2070.annotations[0]),
         )
         self.next_slide()
 
