@@ -262,7 +262,6 @@ class blend(Slide):
     def construct(self) -> None:
         """Build slide 9's steps, then slide 10's overlay on one click."""
         self.camera.background_color = PAPER
-        amber = DIAGRAM_YELLOW
         blue = DIAGRAM_BLUE
         green = DIAGRAM_GREEN
         red = REJECTION_RED
@@ -312,13 +311,17 @@ class blend(Slide):
             line_spacing=TEXT_LINE_SPACING,
         ).move_to(CAPTION_BIG_CENTER)
         big_caption.shift(UP * DIAGRAM_SHIFT)
+        # Only blue and green ovals in the 16 x 16 box: no amber.
         ovals_touching = _build_ovals(
-            OVALS_TOUCHING, (blue, amber, green, blue, amber, green)
+            OVALS_TOUCHING, (blue, green, blue, green, blue, green)
         )
         ovals_touching.shift(UP * DIAGRAM_SHIFT)
-        ovals_outer = _build_ovals(OVALS_OUTER, (green, blue, amber))
+        ovals_outer = _build_ovals(OVALS_OUTER, (green, blue, green))
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
-        # Keep connectors behind the square outlines at the sharp contacts.
+        # The lines coming off the leftmost square run over the ovals they
+        # cross, so the ovals sit beneath the funnel connectors.
+        ovals_touching.set_z_index(-1, family=True)
+        ovals_outer.set_z_index(-1, family=True)
         self.play(Create(funnel), FadeIn(ovals_touching), FadeIn(ovals_outer))
         self.play(Create(big_square), Write(big_caption))
 
@@ -391,6 +394,8 @@ class blend(Slide):
                 right_square.get_left() + DOWN * RIGHT_SQUARE_SIDE / 2,
             ),
         )
+        # Same as the funnel: lines off the leftmost square stay above the
+        # ovals (already z_index -1), while the square outlines stay on top.
         right_lines.set_z_index(0, family=True)
         region = ImageMobject(str(ASSETS_DIR / "blend_region.png"))
         region.height = RIGHT_SQUARE_SIDE - 0.08

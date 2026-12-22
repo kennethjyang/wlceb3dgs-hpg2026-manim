@@ -53,7 +53,7 @@ $ "Duration" = frac("Memory load (TB)", "Memory throughput (TB/s)") + frac("Floa
 TITLE = "Peak theoretical throughput"
 STAGE_ONE = "Stage 1:\n16 x 16 threads\ncollaboratively fetch\n256 splats from DRAM"
 STAGE_TWO = "Stage 2:\nEach thread\nrenders 1 pixel\nusing the fetched splats"
-FONT = "Liberation Sans"
+FONT = "serif"
 RENDERED_SQUARE_SIDE = 0.94
 
 

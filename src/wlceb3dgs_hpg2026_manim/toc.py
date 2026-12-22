@@ -160,16 +160,10 @@ class toc_how_did_we_know(Slide):
         content = VGroup(
             agenda.title, agenda.items, agenda.number, agenda.rule, agenda.arrow
         )
-        # Draw the text in after the hard cut from the black card: frame 0 is
-        # the same pure black, so the cut is invisible. The rule and arrow
-        # retain their fades, and wait() holds the formed slide.
-        self.play(
-            m.Write(agenda.title),
-            m.Write(agenda.items),
-            m.Write(agenda.number),
-            m.FadeIn(agenda.rule),
-            m.FadeIn(agenda.arrow),
-        )
+        # The agenda is already fully formed on entry: the audience has
+        # already seen this slide, so the text is not drawn in again.
+        # The wait() holds the formed slide before the wipe.
+        self.add(content)
         self.wait()
         self.next_slide(auto_next=True)
 
