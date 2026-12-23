@@ -65,15 +65,14 @@ class motivation(Slide):
             bar_width=0.8,
             group_gap=1.3,
         )
-        # Shift each sub-group in place so the NamedTuple handles keep
-        # referring to the animated axes/labels/bars/legend.
-        for part in chart:
-            part.shift((-2.0, -1.8, 0))
-        chart_group = VGroup(*chart)
+        chart_group = VGroup(*chart).move_to((0, -0.5, 0))
+        # Center the plot area (axes), not the bounding box: the rotated
+        # y-axis label skews the bbox, leaving the bars right of center.
+        chart_group.shift((-chart.axes.get_center()[0], 0, 0))
 
         title = Text(
-            "Blend kernel has ≥2x less throughput\nthan theoretical",
-            font_size=44,
+            "Blend kernel has ≥2x less throughput than theoretical",
+            font_size=34,
             color=INK,
         ).to_edge(UP, buff=0.45)
         number = Text("13", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
