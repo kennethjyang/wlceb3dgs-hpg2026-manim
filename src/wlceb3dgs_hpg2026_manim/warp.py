@@ -1,10 +1,10 @@
 """Warp-level culling module for the HPG 2026 presentation.
 
 Reference slides 20-26 as three display slides 16-18 in one scene with
-exactly two presenter-controlled boundaries. Slide 16 draws the
-completed presentation-slide-9 diagram automatically, reusing the
-blend module's primitives and crop assets. The first click transforms
-it in place into the warp pipeline (Stage 1.5 inserted, Stage 2 now
+exactly two presenter-controlled boundaries. Slide 16 fades in the
+completed presentation-slide-9 diagram, reusing the blend module's
+primitives and crop assets. The first click transforms it in place
+into the warp pipeline (Stage 1.5 inserted, Stage 2 now
 using hit splats); an automatic white-mask spotlight sequence then
 emphasizes the warp/sub-tile, Stage 1, Stage 1.5 and Stage 2 groups
 (replacing reference slides 22-25), and the second click reveals the
@@ -160,7 +160,7 @@ class warp(Slide):
     """Present the warp-level-culling pipeline, then its rejection."""
 
     def construct(self) -> None:
-        """Draw slide 16, morph to slide 17, spotlight, then slide 18."""
+        """Fade in slide 16, morph to slide 17, spotlight, then slide 18."""
         self.camera.background_color = PAPER
         foreground = INK
         background = PAPER
@@ -168,7 +168,8 @@ class warp(Slide):
         green = DIAGRAM_GREEN
 
         # --- Display slide 16: the completed presentation-slide-9
-        # diagram, drawn automatically from the white hand-off frame.
+        # diagram, already fully formed (the audience has just seen it
+        # in the blend module) - fade it in briefly, do not re-animate.
         title = Text("Faster-GS's blend kernel", font_size=44, color=foreground)
         title.to_edge(UP, buff=0.5)
         number_16 = Text("16", font_size=28, color=foreground)
@@ -183,8 +184,8 @@ class warp(Slide):
         selection.shift(UP * DIAGRAM_SHIFT)
         selection.set_z_index(1, family=True)
 
-        self.play(Write(title), FadeIn(tile), Write(number_16))
-        self.play(Create(selection))
+        # All slide-16 mobjects are built before this single fade-in;
+        # the slide-17 morph below transforms the same variables.
 
         big_square = _build_square(BIG_CENTER, BIG_SIDE, sharp_corners=(0, 1))
         big_square.shift(UP * DIAGRAM_SHIFT)
@@ -215,8 +216,7 @@ class warp(Slide):
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
         ovals_touching.set_z_index(-1, family=True)
         ovals_outer.set_z_index(-1, family=True)
-        self.play(Create(funnel), FadeIn(ovals_touching), FadeIn(ovals_outer))
-        self.play(Create(big_square), Write(big_caption))
+        # (slide-16 mobjects built above; faded in below)
 
         shared = _build_cylinder(
             "Thread Block\nShared Memory",
@@ -245,14 +245,7 @@ class warp(Slide):
         )
         stage1.shift(UP * DIAGRAM_SHIFT)
         shared.set_z_index(2, family=True)
-        self.play(
-            FadeIn(shared[:-1]),
-            FadeIn(dram[:-1]),
-            Create(dram_arrow),
-            Write(shared[-1]),
-            Write(dram[-1]),
-            Write(stage1),
-        )
+        # (cylinders, arrow and captions built above)
 
         stage2 = _caption(
             "Stage 2:\nEach thread\nrenders 1 pixel\nusing fetched splats",
@@ -284,10 +277,32 @@ class warp(Slide):
         region.height = RIGHT_SQUARE_SIDE - 0.08
         region.move_to(RIGHT_SQUARE_CENTER)
         region.shift(UP * DIAGRAM_SHIFT)
-        self.play(Write(stage2))
-        self.play(Create(inscribed))
-        self.play(Create(right_lines))
-        self.play(Create(right_square), FadeIn(region))
+        # (stage-2 mobjects built above)
+        self.play(
+            FadeIn(
+                m.Group(
+                    title,
+                    number_16,
+                    tile,
+                    selection,
+                    funnel,
+                    ovals_touching,
+                    ovals_outer,
+                    big_square,
+                    big_caption,
+                    shared,
+                    dram,
+                    dram_arrow,
+                    stage1,
+                    stage2,
+                    inscribed,
+                    right_square,
+                    right_lines,
+                    region,
+                )
+            ),
+            run_time=0.5,
+        )
         self.wait()
         self.next_slide()
 

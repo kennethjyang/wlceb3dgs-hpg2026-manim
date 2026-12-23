@@ -78,14 +78,28 @@ class _ChecklistScene(Slide):
     SLIDE_NUMBER: int
     TITLE: str
     STATES: tuple[tuple[bool, str], ...]
+    DRAW_IN: bool = False
+    """Whether the heading and rows draw in instead of appearing formed.
+
+    Only the first checklist appearance (slide 15) draws in; the later
+    re-shows are already familiar and stay fully formed on entry.
+    """
 
     def construct(self) -> None:
-        """Hold the fully formed checklist, then wipe to a white card."""
+        """Draw in (slide 15) or hold the fully formed checklist, then
+        wipe to a white card."""
         self.camera.background_color = PAPER
         checklist = build_contributions(
             self.SLIDE_NUMBER, title=self.TITLE, states=self.STATES
         )
-        self.add(checklist)
+        if self.DRAW_IN:
+            # Like the first agenda slide: the slide number is static
+            # chrome, only the heading and rows draw in.
+            heading, rows, number = checklist
+            self.add(number)
+            self.play(m.Write(heading), m.Write(rows))
+        else:
+            self.add(checklist)
         self.wait()
         self.next_slide(auto_next=True)
 
@@ -108,6 +122,7 @@ class three_optimizations(_ChecklistScene):
     SLIDE_NUMBER = 15
     TITLE = "Three optimizations"
     STATES = ((False, ""), (False, ""), (False, ""))
+    DRAW_IN = True
 
 
 class contributions_warp(_ChecklistScene):
