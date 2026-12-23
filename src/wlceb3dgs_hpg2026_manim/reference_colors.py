@@ -70,3 +70,12 @@ PIPELINE_BLEND_STROKE = ManimColor("#ff420e")
 
 PIPELINE_CAPTION_FILL = ManimColor("#b4c7dc")
 """Slide-8 caption arrow fill (ODP gr19)."""
+
+FASTER_GS_STEEL_BLUE = ManimColor("#2a6099")
+"""Faster-GS series fill in the embedded FLOP chart (Object 7 ch9)."""
+
+SHARED_MEMORY_GREEN = ManimColor("#127622")
+"""Bounding-box/padding addition cells on reference slide 32 (ODP gr92–gr94)."""
+
+REJECTION_GREEN = ManimColor("#127622")
+"""Slide-26 rejection box and arrows (ODP gr78/gr79)."""

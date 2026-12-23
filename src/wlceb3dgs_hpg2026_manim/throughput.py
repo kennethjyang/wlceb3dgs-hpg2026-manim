@@ -13,6 +13,7 @@ import typst
 from manim import (
     BOLD,
     DOWN,
+    LEFT,
     RIGHT,
     UP,
     Arrow,
@@ -20,6 +21,7 @@ from manim import (
     FadeIn,
     FadeOut,
     ImageMobject,
+    Rectangle,
     ReplacementTransform,
     SVGMobject,
     Text,
@@ -210,3 +212,17 @@ class throughput(Slide):
             Create(rendered_square),
         )
         self.wait()
+        self.wait()
+        self.next_slide(auto_next=True)
+
+        # Hand off to the motivation show on the same blank white frame:
+        # wipe to a full-frame paper card and auto-advance, so the cut
+        # into the chart is hidden.
+        blank_card = Rectangle(
+            width=config.frame_width + 0.1,
+            height=config.frame_height + 0.1,
+            fill_color=PAPER,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(self.mobjects, blank_card, direction=LEFT)

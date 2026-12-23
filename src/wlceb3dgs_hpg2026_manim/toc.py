@@ -177,3 +177,39 @@ class toc_how_did_we_know(Slide):
             stroke_width=0,
         )
         self.wipe(content, white_page, direction=LEFT)
+
+
+class toc_what_did_we_do(Slide):
+    """Re-show the agenda to re-mark the talk section after the chart.
+
+    Mirrors :class:`toc_how_did_we_know`: the number-14 agenda is fully
+    formed on entry from the matching black card, with the block arrow
+    on the third item, holds until the presenter advances, then wipes to
+    the white page that hands the deck over to the first checklist.
+    """
+
+    def construct(self) -> None:
+        """Hold the static agenda, then wipe it to a white page that
+        auto-advances into the three-optimizations checklist."""
+        self.camera.background_color = INK
+        agenda = build_agenda(14, PAPER, arrow_target=2)
+        assert agenda.arrow is not None  # arrow_target=2 always builds one
+        content = VGroup(
+            agenda.title, agenda.items, agenda.number, agenda.rule, agenda.arrow
+        )
+        # Fully formed on entry: the audience has already seen this
+        # slide, so the text is not drawn in again.
+        self.add(content)
+        self.wait()
+        self.next_slide(auto_next=True)
+
+        # The white page auto-advances: when its video ends the player
+        # hard-cuts to the three-optimizations checklist.
+        white_page = m.Rectangle(
+            width=m.config.frame_width + 0.1,
+            height=m.config.frame_height + 0.1,
+            fill_color=PAPER,
+            fill_opacity=1,
+            stroke_width=0,
+        )
+        self.wipe(content, white_page, direction=LEFT)
