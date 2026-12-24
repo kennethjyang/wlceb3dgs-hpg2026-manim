@@ -1,11 +1,3 @@
-"""Results slides for the HPG 2026 presentation.
-
-Slide 5 compares rendering throughput across two GPUs; slide 6 shows the
-bit-identical-output proof. Chart colors come from the shared reference palette: chart navy for
-the baseline bars and chart green for the Ours bar, arrows and
-percentage labels.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -42,18 +34,16 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
 
-# Rendering throughput in FPS, read from the "Teaser" sheet of
-# "SCEB3DGS paper metrics.ods" (columns "RTX 4090" and "RTX 2070 Super"),
-# rounded to the precision published in the deck.
+
 FPS_RTX_4090 = (189.0, 285.0, 774.2, 937.4, 1111.6)
 FPS_RTX_2070_SUPER = (88.0, 133.0, 334.1, 390.5, 513.8)
 METHODS = ("3DGS", "TC-GS", "FlashGS", "Faster-GS", "Ours")
 
-# Gain of Ours over Faster-GS, derived from the constants above (D1).
+
 PCT_RTX_4090 = round((FPS_RTX_4090[-1] / FPS_RTX_4090[-2] - 1) * 100)
 PCT_RTX_2070_SUPER = round((FPS_RTX_2070_SUPER[-1] / FPS_RTX_2070_SUPER[-2] - 1) * 100)
 
-# PSNR printed in the label boxes of reference slide 6.
+
 PSNR = "27.52"
 
 PLOT_WIDTH = 5.0
@@ -62,16 +52,10 @@ BAR_WIDTH = 0.5
 
 
 class ChartGroup(NamedTuple):
-    """One bar chart split into the sub-groups animated per phase (D3)."""
-
     axes: VGroup
-    """Axis lines, gridlines, tick marks, and x-ticks."""
     labels: VGroup
-    """Y-tick and category labels plus the chart subtitle."""
     bars: VGroup
-    """The five method bars; the last (Ours) is chart green."""
     annotations: VGroup
-    """The percentage label and the arrow pointing at the Ours bar."""
 
 
 def build_bar_chart(
@@ -81,19 +65,6 @@ def build_bar_chart(
     *,
     percentage: int,
 ) -> ChartGroup:
-    """Build one bar chart as separately animatable sub-groups.
-
-    The plot area's bottom-left corner sits at the origin: the x-axis runs
-    along +x, the y-axis along +y, bars grow up from the x-axis and the
-    category labels sit below it. Colors are read from the applied theme
-    at call time.
-
-    :param subtitle: chart subtitle, e.g. the GPU name.
-    :param values: FPS per :data:`METHODS`, in order.
-    :param y_ticks: y-axis tick values, starting at 0.
-    :param percentage: Ours-over-Faster-GS gain shown next to the arrow.
-    :return: the chart split into axes, bars and annotations.
-    """
     scale = PLOT_HEIGHT / y_ticks[-1]
     slot = PLOT_WIDTH / len(values)
 
@@ -122,8 +93,7 @@ def build_bar_chart(
     for i, method in enumerate(METHODS):
         center = (i + 0.5) * slot
         label = Text(method, font_size=24, color=INK).rotate(45 * m.DEGREES)
-        # Anchor the text's tail (its upper-right end) at the bar base so
-        # the label hangs down-left instead of drifting right of the bar.
+
         label.move_to((center, -0.12, 0), aligned_edge=UP + RIGHT)
         category_labels.add(label)
         x_ticks.add(
@@ -188,10 +158,7 @@ def build_bar_chart(
 
 
 class results(Slide):
-    """Present the FPS comparison, then the bit-identical proof."""
-
     def construct(self) -> None:
-        """Animate the two charts, wipe to slide 6, and close on a black card."""
         self.camera.background_color = PAPER
         on_image = PAPER
 
@@ -214,11 +181,8 @@ class results(Slide):
         number_5 = Text("5", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
         slide_5 = VGroup(number_5, title_5, charts)
 
-        # Phase 1: axes fade in, then all chart text is written. Phase 2:
-        # bars grow from the x-axis. Phase 3: annotations draw in.
         self.add(number_5)
-        # Slide 5 opens on the hard cut from the agenda's white page: the
-        # title draws in first, then the chart phases follow.
+
         self.play(Write(title_5))
         self.play(
             FadeIn(chart_4090.axes),
@@ -226,8 +190,7 @@ class results(Slide):
             Write(chart_4090.labels),
             Write(chart_2070.labels),
         )
-        # Each bar grows on its own baseline-anchored animation; the group
-        # is never scaled as a unit. Both charts stay synchronized.
+
         self.play(
             *(GrowFromEdge(bar, DOWN) for bar in chart_4090.bars),
             *(GrowFromEdge(bar, DOWN) for bar in chart_2070.bars),
@@ -240,7 +203,6 @@ class results(Slide):
         )
         self.next_slide()
 
-        # Slide 6: static proof slide, held after the wipe (D4).
         photo = ImageMobject(str(ASSETS_DIR / "bicycle.png"))
         photo.width = 7.57
         photo.height = 5.29
@@ -272,7 +234,6 @@ class results(Slide):
         ).move_to((1.86, box_top - box_height / 2, 0))
 
         def label(method: str) -> VGroup:
-            """Two left-aligned paper lines for one PSNR box."""
             return VGroup(
                 Text(method, font_size=32, weight=m.BOLD, color=on_image),
                 Text(f"PSNR:  {PSNR}", font_size=32, weight=m.BOLD, color=on_image),
@@ -288,10 +249,6 @@ class results(Slide):
         self.wait()
         self.next_slide(auto_next=True)
 
-        # Full-frame black card - explicit ink -
-        # slightly oversized so the frame-edge rasterization seam stays
-        # hidden. Wiping it in keeps the final frame fully black, hiding the
-        # cut into the agenda-return slide.
         black_card = Rectangle(
             width=m.config.frame_width + 0.1,
             height=m.config.frame_height + 0.1,

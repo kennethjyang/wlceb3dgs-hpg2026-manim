@@ -1,4 +1,3 @@
-# Python-generated files
 __pycache__/
 *.py[oc]
 build/
@@ -6,13 +5,10 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
 .venv
 
-# Manim and Manim Slides generated files
 media/
 slides/
 
-# Build output
 out/
 .task/

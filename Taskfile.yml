@@ -3,10 +3,10 @@ version: '3'
 tasks:
   default:
     desc: Build and present the deck
-    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build]
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build, motivation-build, toc_what_did_we_do-build, three_optimizations-build, warp-build, flops-build, contributions_warp-build, batch-build, contributions_batch-build, shared_memory-build, contributions_all-build, acknowledgements-build]
     parallel: true
     cmds:
-      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline blend throughput
+      - uv run manim-slides present intro toc results toc_how_did_we_know pipeline blend throughput motivation toc_what_did_we_do three_optimizations warp flops contributions_warp batch contributions_batch shared_memory contributions_all acknowledgements
 
   intro-build:
     desc: Render the intro slides incrementally
@@ -157,9 +157,226 @@ tasks:
     cmds:
       - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/throughput.py throughput -q h --media_dir media/throughput
 
+  motivation-build:
+    desc: Render the motivation chart incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/motivation.py
+      - src/wlceb3dgs_hpg2026_manim/charts.py
+    generates:
+      - slides/motivation.json
+      - slides/files/motivation/*.mp4
+      - media/motivation/videos/motivation/1080p60/motivation.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/motivation.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/motivation.py motivation -q h --media_dir media/motivation
+  toc_what_did_we_do-build:
+    desc: Render the third agenda-return slide incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/toc.py
+    generates:
+      - slides/toc_what_did_we_do.json
+      - slides/files/toc_what_did_we_do/*.mp4
+      - media/toc_what_did_we_do/videos/toc/1080p60/toc_what_did_we_do.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/toc_what_did_we_do.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/toc.py toc_what_did_we_do -q h --media_dir media/toc_what_did_we_do
+  three_optimizations-build:
+    desc: Render the first contribution checklist incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/contributions.py
+    generates:
+      - slides/three_optimizations.json
+      - slides/files/three_optimizations/*.mp4
+      - media/three_optimizations/videos/contributions/1080p60/three_optimizations.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/three_optimizations.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/contributions.py three_optimizations -q h --media_dir media/three_optimizations
+  warp-build:
+    desc: Render the warp-level-culling diagram incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/warp.py
+      - src/wlceb3dgs_hpg2026_manim/blend.py
+      - assets/blend_tile.png
+      - assets/blend_region.png
+    generates:
+      - slides/warp.json
+      - slides/files/warp/*.mp4
+      - media/warp/videos/warp/1080p60/warp.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/warp.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/warp.py warp -q h --media_dir media/warp
+  flops-build:
+    desc: Render the FLOP comparison chart incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/flops.py
+      - src/wlceb3dgs_hpg2026_manim/charts.py
+    generates:
+      - slides/flops.json
+      - slides/files/flops/*.mp4
+      - media/flops/videos/flops/1080p60/flops.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/flops.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/flops.py flops -q h --media_dir media/flops
+  contributions_warp-build:
+    desc: Render the warp contribution checklist incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/contributions.py
+    generates:
+      - slides/contributions_warp.json
+      - slides/files/contributions_warp/*.mp4
+      - media/contributions_warp/videos/contributions/1080p60/contributions_warp.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/contributions_warp.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/contributions.py contributions_warp -q h --media_dir media/contributions_warp
+  batch-build:
+    desc: Render the batch-size line chart incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/batch.py
+    generates:
+      - slides/batch.json
+      - slides/files/batch/*.mp4
+      - media/batch/videos/batch/1080p60/batch.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/batch.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/batch.py batch -q h --media_dir media/batch
+  contributions_batch-build:
+    desc: Render the batch-size contribution checklist incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/contributions.py
+    generates:
+      - slides/contributions_batch.json
+      - slides/files/contributions_batch/*.mp4
+      - media/contributions_batch/videos/contributions/1080p60/contributions_batch.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/contributions_batch.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/contributions.py contributions_batch -q h --media_dir media/contributions_batch
+  shared_memory-build:
+    desc: Render the shared-memory structures diagram incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/shared_memory.py
+    generates:
+      - slides/shared_memory.json
+      - slides/files/shared_memory/*.mp4
+      - media/shared_memory/videos/shared_memory/1080p60/shared_memory.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/shared_memory.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/shared_memory.py shared_memory -q h --media_dir media/shared_memory
+  contributions_all-build:
+    desc: Render the complete contribution checklist incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/contributions.py
+    generates:
+      - slides/contributions_all.json
+      - slides/files/contributions_all/*.mp4
+      - media/contributions_all/videos/contributions/1080p60/contributions_all.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/contributions_all.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/contributions.py contributions_all -q h --media_dir media/contributions_all
+  acknowledgements-build:
+    desc: Render the acknowledgements slide incrementally
+    sources:
+      - src/wlceb3dgs_hpg2026_manim/acknowledgements.py
+      - assets/acknowledgements-qr-source.png
+      - assets/acknowledgements-qr-hpg.png
+    generates:
+      - slides/acknowledgements.json
+      - slides/files/acknowledgements/*.mp4
+      - media/acknowledgements/videos/acknowledgements/1080p60/acknowledgements.mp4
+    status:
+      - >-
+        uv run python -c 'import json; from pathlib import Path;
+        manifest = Path("slides/acknowledgements.json");
+        data = json.loads(manifest.read_text()) if manifest.is_file() else {"slides": []};
+        paths = [entry[key] for entry in data["slides"]
+        for key in ("file", "rev_file")];
+        raise SystemExit(not data["slides"] or any(
+        not Path(path).is_file() for path in paths))'
+    cmds:
+      - uv run manim-slides render src/wlceb3dgs_hpg2026_manim/acknowledgements.py acknowledgements -q h --media_dir media/acknowledgements
+
   html:
     desc: Build the deck as a self-contained HTML file
-    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build]
+    deps: [intro-build, toc-build, results-build, toc_how_did_we_know-build, pipeline-build, blend-build, throughput-build, motivation-build, toc_what_did_we_do-build, three_optimizations-build, warp-build, flops-build, contributions_warp-build, batch-build, contributions_batch-build, shared_memory-build, contributions_all-build, acknowledgements-build]
     parallel: true
     cmds:
-      - uv run manim-slides convert --one-file --offline -ctitle="Warp-Level Culling for Efficient Blending in 3D Gaussian Splatting" -cslide_number=true intro toc results toc_how_did_we_know pipeline blend throughput out/index.html
+      - uv run manim-slides convert --one-file --offline -ctitle="Warp-Level Culling for Efficient Blending in 3D Gaussian Splatting" -cslide_number=true intro toc results toc_how_did_we_know pipeline blend throughput motivation toc_what_did_we_do three_optimizations warp flops contributions_warp batch contributions_batch shared_memory contributions_all acknowledgements out/index.html
