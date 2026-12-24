@@ -503,35 +503,20 @@ class warp(Slide):
         region_17.height = RENDERED_SQUARE_SIDE - 0.12
         region_17.move_to(RENDERED_SQUARE_CENTER)
         region_17.set_z_index(0, family=True)
-        # Left connectors: warp rectangle -> shared memory, top and
-        # bottom, springing from the warp's sharp right corners.
+        # Connectors: two parallel lines spring from the warp's sharp
+        # right corners and run behind the shared-memory cylinder into
+        # the Stage 1.5 square; two diagonals then feed the rendered
+        # output square.
         inner_right = SUBTILE_INNER_CENTER[0] + SUBTILE_INNER_SIZE[0] / 2
         inner_top = SUBTILE_INNER_CENTER[1] + SUBTILE_INNER_SIZE[1] / 2
         inner_bottom = SUBTILE_INNER_CENTER[1] - SUBTILE_INNER_SIZE[1] / 2
-        left_connectors = VGroup(
+        stage15_left = STAGE15_SQUARE_CENTER[0] - STAGE15_SQUARE_SIZE[0] / 2
+        stage15_right = STAGE15_SQUARE_CENTER[0] + STAGE15_SQUARE_SIZE[0] / 2
+        connectors = VGroup(
+            _build_connector((inner_right, inner_top, 0), (stage15_left, 0.625, 0)),
+            _build_connector((inner_right, inner_bottom, 0), (stage15_left, -0.006, 0)),
             _build_connector(
-                (inner_right, inner_top, 0),
-                (shared_17.get_left()[0], 0.625, 0),
-            ),
-            _build_connector(
-                (inner_right, inner_bottom, 0),
-                (shared_17.get_left()[0], -0.006, 0),
-            ),
-        )
-        left_connectors.set_z_index(0, family=True)
-        # Right connectors through the Stage 1.5 square: shared memory
-        # -> square -> rendered output, top and bottom.
-        right_connectors = VGroup(
-            _build_connector(
-                (shared_17.get_right()[0], 0.625, 0),
-                (STAGE15_SQUARE_CENTER[0] - STAGE15_SQUARE_SIZE[0] / 2, 0.625, 0),
-            ),
-            _build_connector(
-                (shared_17.get_right()[0], -0.006, 0),
-                (STAGE15_SQUARE_CENTER[0] - STAGE15_SQUARE_SIZE[0] / 2, -0.006, 0),
-            ),
-            _build_connector(
-                (STAGE15_SQUARE_CENTER[0] + STAGE15_SQUARE_SIZE[0] / 2, 0.625, 0),
+                (stage15_right, 0.625, 0),
                 (
                     RENDERED_SQUARE_CENTER[0] - RENDERED_SQUARE_SIDE / 2,
                     RENDERED_SQUARE_CENTER[1] + RENDERED_SQUARE_SIDE / 2,
@@ -539,7 +524,7 @@ class warp(Slide):
                 ),
             ),
             _build_connector(
-                (STAGE15_SQUARE_CENTER[0] + STAGE15_SQUARE_SIZE[0] / 2, -0.006, 0),
+                (stage15_right, -0.006, 0),
                 (
                     RENDERED_SQUARE_CENTER[0] - RENDERED_SQUARE_SIDE / 2,
                     RENDERED_SQUARE_CENTER[1] - RENDERED_SQUARE_SIDE / 2,
@@ -547,7 +532,7 @@ class warp(Slide):
                 ),
             ),
         )
-        right_connectors.set_z_index(0, family=True)
+        connectors.set_z_index(0, family=True)
 
         # The photo, selection square and tile funnel do not exist on
         # the warp slide. The big square morphs into the warp sub-tile
@@ -578,8 +563,7 @@ class warp(Slide):
             Transform(region, region_17),
         )
         self.play(
-            Create(left_connectors),
-            Create(right_connectors),
+            Create(connectors),
             Create(subtile_inner),
             FadeIn(ovals_right_17),
             Write(stage1_5),
