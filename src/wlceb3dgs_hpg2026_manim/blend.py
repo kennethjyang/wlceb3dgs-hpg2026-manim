@@ -119,28 +119,38 @@ ARROW_TARGETS = (
 )
 
 
-def _build_square(
+def _build_box(
     center: tuple[float, float, float],
-    side: float,
+    width: float,
+    height: float,
     sharp_corners: tuple[int, ...] = (),
 ) -> RoundedRectangle:
-    """Build an orange outline with sharp corners at connector vertices.
+    """Build an orange outline rectangle with sharp corners at connectors.
 
     Corner indices follow Manim's radius order: upper left, lower left,
     lower right, upper right. Tiny nonzero radii keep a valid closed path.
     """
-    radius = side * 0.12
+    radius = min(width, height) * 0.12
     radii = [radius] * 4
     for index in sharp_corners:
         radii[index] = 1e-6
     return RoundedRectangle(
-        width=side,
-        height=side,
+        width=width,
+        height=height,
         corner_radius=radii,
         stroke_color=DIAGRAM_YELLOW,
         stroke_width=SQUARE_STROKE_WIDTH,
         joint_type=m.LineJointType.MITER,
     ).move_to(center)
+
+
+def _build_square(
+    center: tuple[float, float, float],
+    side: float,
+    sharp_corners: tuple[int, ...] = (),
+) -> RoundedRectangle:
+    """Build an orange outline square with sharp corners at connectors."""
+    return _build_box(center, side, side, sharp_corners)
 
 
 def _build_connector(start: np.ndarray, end: np.ndarray) -> Line:
