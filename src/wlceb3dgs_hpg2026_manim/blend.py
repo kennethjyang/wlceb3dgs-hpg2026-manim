@@ -467,8 +467,8 @@ class blend(Slide):
         )
         arrows.shift(UP * DIAGRAM_SHIFT)
         arrows.set_z_index(4, family=True)
-        self.play(Transform(number_9, number_10))
         self.play(
+            Transform(number_9, number_10),
             Create(overlay_box),
             Write(overlay_text),
             Create(arrows),
