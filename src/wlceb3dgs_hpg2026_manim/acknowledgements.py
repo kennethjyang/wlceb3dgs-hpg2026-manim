@@ -1,11 +1,3 @@
-"""Acknowledgements (final slide) for the HPG 2026 presentation.
-
-Reference slide 35 (display slide 26): names, funding note, and the
-two intentionally blank labels, with the source-extracted QR images
-in their reference positions. No destination is invented for the
-blank fields, and the final slide holds without a closing transition.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -18,25 +10,20 @@ from wlceb3dgs_hpg2026_manim.reference_colors import INK, PAPER
 
 _ASSETS = Path(__file__).resolve().parents[2] / "assets"
 
-# Page is 28 x 15.75 cm mapped onto the 14.22 x 8 manim frame.
+
 _CM = 14.22 / 28.0
 
 
 def _cmx(x: float) -> float:
-    """Convert an ODP x coordinate (cm, page origin) to manim x."""
     return (x - 14.0) * _CM
 
 
 def _cmy(y: float) -> float:
-    """Convert an ODP y coordinate (cm, page origin) to manim y."""
     return (7.875 - y) * _CM
 
 
 class acknowledgements(Slide):
-    """Present the final acknowledgements slide and hold it."""
-
     def construct(self) -> None:
-        """Fade in the acknowledgements, QR images, and slide number."""
         self.camera.background_color = PAPER
 
         title = Text("Acknowledgements", font_size=48, color=INK).to_edge(
@@ -59,8 +46,7 @@ class acknowledgements(Slide):
             Text("Conference info:", font_size=28, color=INK),
         ).arrange(DOWN, buff=0.35, aligned_edge=m.LEFT)
         labels.move_to((-6.5, -1.2, 0), aligned_edge=m.LEFT + m.UP)
-        # Larger source QR beside the source/contact area, smaller
-        # HPG-logo QR near the conference area (ODP frame geometry).
+
         source_qr = m.ImageMobject(str(_ASSETS / "acknowledgements-qr-source.png"))
         source_qr.width = 6.45 * _CM
         source_qr.height = 6.45 * _CM

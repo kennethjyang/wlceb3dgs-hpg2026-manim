@@ -1,11 +1,3 @@
-"""Shared-memory stack diagram for the HPG 2026 presentation.
-
-Reference slide 32 (display slide 24): six vector stacks comparing the
-original shared-memory layouts against the optimized ones. Geometry,
-cell counts, and colors come from the ODP source; the two off-slide
-presenter-note sentences are deliberately excluded.
-"""
-
 from __future__ import annotations
 
 import manim as m
@@ -31,24 +23,21 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
     SHARED_MEMORY_GREEN,
 )
 
-# Page is 28 x 15.75 cm mapped onto the 14.22 x 8 manim frame.
 _CM = 14.22 / 28.0
 
 
 def _cmx(x: float) -> float:
-    """Convert an ODP x coordinate (cm, page origin) to manim x."""
     return (x - 14.0) * _CM
 
 
 def _cmy(y: float) -> float:
-    """Convert an ODP y coordinate (cm, page origin) to manim y."""
     return (7.875 - y) * _CM
 
 
 CELL_W = 1.482 * _CM
 CELL_H = 1.386 * _CM
 STACK_XS = (2.134, 5.716, 9.297, 14.827, 19.31, 23.793)
-STACK_TOP_Y = 5.618  # cm; first cell top
+STACK_TOP_Y = 5.618
 
 
 def _dashed_outline(
@@ -57,7 +46,6 @@ def _dashed_outline(
     height: float,
     stroke: m.ManimColor,
 ) -> VGroup:
-    """Dashed rectangle outline from dash segments (Manim has no dash API)."""
     cx, cy = center[0], center[1]
     dash, gap = 0.14, 0.10
 
@@ -99,7 +87,6 @@ def _cell(
     stroke: m.ManimColor,
     dashed: bool = False,
 ) -> VGroup:
-    """Build one stack cell from ODP geometry."""
     center = (_cmx(x_cm + 0.741), _cmy(y_cm + height_cm / 2), 0)
     width, height = CELL_W, height_cm * _CM
     if dashed:
@@ -131,11 +118,6 @@ def _make_stack(
     dashed_last: bool = False,
     half_cells_from: int | None = None,
 ) -> VGroup:
-    """Build a stack of `count` logical rows at the given ODP x.
-
-    Rows from `half_cells_from` on are drawn as two half-height green
-    cells (the bounding-box/padding splits in the ODP).
-    """
     cells: list[RoundedRectangle] = []
     y = STACK_TOP_Y
     for i in range(count):
@@ -165,17 +147,13 @@ def _label(
     font_size: int = 30,
     color: m.ManimColor = INK,
 ) -> Text:
-    """Place a label with its top-left at ODP frame geometry."""
     label = Text(text, font_size=font_size, color=color)
     label.move_to((_cmx(x_cm), _cmy(y_cm), 0), aligned_edge=LEFT + UP)
     return label
 
 
 class shared_memory(Slide):
-    """Draw slide 24: original stacks, arrow, then optimized stacks."""
-
     def construct(self) -> None:
-        """Animate the before/after stack diagram, then wipe to white."""
         self.camera.background_color = PAPER
 
         title = Text(
@@ -184,7 +162,6 @@ class shared_memory(Slide):
         number = Text("24", font_size=28, color=INK).to_corner(DOWN + RIGHT, buff=0.35)
         self.play(FadeIn(title), FadeIn(number))
 
-        # Original stacks (left): four, two, three cells.
         originals = [
             _make_stack(STACK_XS[0], 4),
             _make_stack(STACK_XS[1], 2),
@@ -212,7 +189,6 @@ class shared_memory(Slide):
         )
         self.play(FadeIn(original_top), FadeIn(original_bottom))
 
-        # Transformation arrow between the two groups.
         arrow = Arrow(
             start=(_cmx(11.53), _cmy(7.87), 0),
             end=(_cmx(13.999), _cmy(7.87), 0),
@@ -222,9 +198,6 @@ class shared_memory(Slide):
         )
         self.play(FadeIn(arrow))
 
-        # Optimized stacks (right): four cells each; the middle stack
-        # splits its last two rows in half, the last stack's final
-        # cell is dashed.
         optimized = [
             _make_stack(STACK_XS[3], 4),
             _make_stack(STACK_XS[4], 4, half_cells_from=2),

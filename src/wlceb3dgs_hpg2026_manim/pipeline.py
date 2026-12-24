@@ -1,11 +1,3 @@
-"""Pipeline-runtime slide for the HPG 2026 presentation.
-
-Rebuilds reference slide 8 ("Blend stage takes a while"): a
-cost-proportional four-block pipeline bar, the "Render pipeline runtime"
-caption beneath it, and the slide number in the bottom-right corner. All
-colors derive from the Karma Light HC theme.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -38,46 +30,27 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 BLOCK_NAMES = ("Preprocess", "Sort", "Distribute", "Blend")
-"""The four pipeline stages, in runtime order."""
 BLOCK_FRACTIONS = (0.36, 0.10, 0.14, 0.40)
-"""Reference widths of the four stages (design D3)."""
 
 BAR_WIDTH = 13.0
-"""Total width of the block bar in manim units."""
 BAR_HEIGHT = 1.2
-"""Height of each pipeline block in manim units."""
 BLOCK_STROKE_WIDTH = 4
-"""Thicker per-block stroke width (design D3)."""
 BLOCK_RUN_TIME = 1.0
-"""Middle-ground per-block draw-in time (design D1)."""
 
 
 class PipelineSlide(NamedTuple):
-    """The mobjects of the pipeline slide plus handles for animation."""
-
     title: Text
-    """Centered slide title."""
     blocks: list[VGroup]
-    """One rectangle-plus-label group per stage, left to right."""
     caption: Text
-    """Static "Render pipeline runtime" caption below the bar."""
     number: Text
-    """Bottom-right slide number."""
 
 
 def build_pipeline(foreground: ManimColor, label_color: ManimColor) -> PipelineSlide:
-    """Build the pipeline slide mobjects without animating them.
-
-    :param foreground: ink color for title, caption and slide number.
-    :param label_color: paper color for the block labels.
-    :return: the slide's mobjects with handles for animation.
-    """
     title = Text("Blend stage takes a while", font_size=52, color=foreground)
     title.to_edge(UP, buff=0.55)
 
     caption = Text("Render pipeline runtime", font_size=30, color=foreground)
 
-    # The last stage carries the reference chart-orange highlight rung.
     base = (PIPELINE_FILL, PIPELINE_STROKE)
     accent = (PIPELINE_BLEND_FILL, PIPELINE_BLEND_STROKE)
     blocks = []
@@ -88,9 +61,7 @@ def build_pipeline(foreground: ManimColor, label_color: ManimColor) -> PipelineS
                 name, BAR_WIDTH * fraction, BAR_HEIGHT, label_color, fill, stroke
             )
         )
-    # Negative buff overlaps the block strokes so each boundary reads as a
-    # single dark divider instead of a background seam (design D3). The bar
-    # and caption sit closer together, slightly below the slide center.
+
     bar = VGroup(*blocks).arrange(RIGHT, buff=-0.03)
     VGroup(bar, caption).arrange(DOWN, buff=0.6).move_to(DOWN * 0.5)
 
@@ -107,16 +78,6 @@ def _build_block(
     fill: ManimColor,
     stroke: ManimColor,
 ) -> VGroup:
-    """Build one pipeline block: filled rectangle with a centered label.
-
-    :param name: the stage name shown on the block.
-    :param width: block width in manim units.
-    :param height: block height in manim units.
-    :param label_color: paper color for the label.
-    :param fill: theme fill color for the rectangle.
-    :param stroke: theme stroke color for the rectangle.
-    :return: the rectangle and label as one group.
-    """
     block = Rectangle(
         width=width,
         height=height,
@@ -126,31 +87,22 @@ def _build_block(
         stroke_width=BLOCK_STROKE_WIDTH,
     )
     label = Text(name, font_size=30, color=label_color)
-    # Cap the label so narrow blocks like "Distribute" never overflow.
+
     label.set_width(min(label.width, width * 0.9))
     label.move_to(block)
     return VGroup(block, label)
 
 
 class pipeline(Slide):
-    """Present the pipeline-runtime slide with sequential draw-ins."""
-
     def construct(self) -> None:
-        """Draw the chrome and block labels, then draw blocks left to right."""
         self.camera.background_color = PAPER
         slide = build_pipeline(INK, PAPER)
-        # Draw the text in after the hard cut from the recap's white page;
-        # frame 0 is the same white, so the cut is invisible.
+
         self.play(Write(slide.title), Write(slide.caption), Write(slide.number))
         for block in slide.blocks:
             shape, label = block
             self.play(DrawBorderThenFill(shape, run_time=BLOCK_RUN_TIME), Write(label))
 
-        # Hold the finished slide, then close on a full-frame blank card in
-        # paper: slightly oversized so the frame-edge
-        # rasterization seam stays hidden, and auto-advanced so the player's
-        # hard cut to the blend show lands on slide 9's identical blank first
-        # frame (design D1 of the blend-kernel-slides change).
         self.wait()
         self.next_slide(auto_next=True)
         blank_card = Rectangle(

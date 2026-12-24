@@ -18,7 +18,7 @@ The following are **strictly prohibited**:
 - `print()` statements in production code (use `logging` instead).
 - `except Exception:` bare exception handling.
 - `eval()`, `exec()`, `__import__()` at any level.
-- `*` imports (`from x import *`).
+- Comments of any kind: `#` comments, docstrings, and triple-quoted string literals used as documentation (including module, class, function, and attribute docstrings) in code files. Do not create, add, or preserve any of them; code must be self-explanatory through names and structure.
 - Mutating a list while iterating over it.
 - Blocking I/O (`requests`, synchronous HTTP clients) inside async functions.
 
@@ -108,7 +108,7 @@ For development the sibling directory `~/Documents/WLCEB3DGS Paper Assets` conta
 
 - Use 4 spaces for indentation. No tabs. Maximum line length: 88 characters.
 - Follow [PEP 8](https://peps.python.org/pep-0008/) and [PEP 484](https://peps.python.org/pep-0484/).
-- All public functions and classes MUST have type hints and a docstring (Google or Sphinx style).
+- All public functions and classes MUST have type hints. Do not write docstrings or any comments.
 - Private functions prefixed with `_`.
 - Functions: `snake_case`. Constants: `UPPER_SNAKE_CASE`.
 
@@ -248,8 +248,7 @@ The aggregators listed all `*-build` deps but ran them serially (no `parallel: t
 
 ## 8. Checklist Before Marking a TODO Complete
 
-- [ ] All type annotations present (no `Any` unless justified and documented).
-- [ ] Docstrings on all public APIs.
+- [ ] No comments or docstrings in code files.
 - [ ] Unit tests are not required; do not add or run them unless requested.
 - [ ] `ruff check` and `ruff format --check` pass through `uv`.
 - [ ] `pyrefly` reports zero errors on changed files.
@@ -258,3 +257,7 @@ The aggregators listed all `*-build` deps but ran them serially (no `parallel: t
 - [ ] Tasks are run with `uv run task` when a go-task definition applies.
 - [ ] Changed ManimCE scenes are rendered and visually checked when possible.
 - [ ] Full builds go through `uv run task html` / `uv run task default` (parallel deps), not a sequential per-scene render loop; single-scene changes use `uv run task <scene>-build`.
+
+## 9. No Comments
+
+Code files MUST contain no comments and no docstrings. This includes `#` comments, module/class/function docstrings, attribute docstrings, and any other documentation string. Write code that is self-explanatory through clear names and structure. Documentation belongs in `README.md` and `AGENTS.md` only, never in source code.

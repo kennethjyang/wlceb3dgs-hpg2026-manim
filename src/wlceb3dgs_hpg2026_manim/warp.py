@@ -1,16 +1,3 @@
-"""Warp-level culling module for the HPG 2026 presentation.
-
-Reference slides 20-26 as three display slides 16-18 in one scene with
-exactly two presenter-controlled boundaries. Slide 16 fades in the
-completed presentation-slide-9 diagram, reusing the blend module's
-primitives and crop assets. The first click transforms it in place
-into the warp pipeline (Stage 1.5 inserted, Stage 2 now using hit
-click reveals the "Rejected from sub-tile!" resolution and tints the
-rejected splat ovals orange. Layout
-coordinates derive from the reference deck's ODP source (slides
-20-26), converted with the same formula as :mod:`blend`.
-"""
-
 from __future__ import annotations
 
 import math
@@ -76,49 +63,36 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
     REJECTION_GREEN,
 )
 
-# Slide-17 geometry: the warp sub-tile sits under the slide-16 big
-# square; the Stage 1.5 square and the rendered output square live at
-# the right end of the pipeline.
 SUBTILE_CENTER = (-5.312, -0.250, 0)
 SUBTILE_SIDE = 1.683
-# Inner rectangle of the warp sub-tile, its right edge flush with the
-# warp square's right edge (-4.4705); top/bottom meet the connector
-# lines at y 0.583 / -0.048.
+
+
 SUBTILE_INNER_CENTER = (-4.892, 0.268, 0)
 SUBTILE_INNER_SIZE = (0.842, 0.631)
 STAGE15_SQUARE_CENTER = (2.498, 0.310, 0)
 STAGE15_SQUARE_SIZE = (0.842, 0.631)
 
-# Stage 1.5 oval cluster anchor: mirrors the left warp pair - the
-# cloud sits lower-left of the warp square by the same offset the
-# slide-17 sub-tile's inner warp rectangle does, so both squares
-# surround their ovals in the same arrangement.
+
 STAGE15_OVALS_CENTER = (2.078, -0.208, 0)
-# Rendered output square: the slide-16 right square, morphed in place
-# into a border around the rendered photo.
+
+
 RENDERED_SQUARE_CENTER = (4.868, 0.310, 0)
 RENDERED_SQUARE_SIDE = 1.20
 SHARED_CENTER_17 = (-1.738, 0.034)
 DRAM_CENTER_17 = (-1.730, -2.166)
-# Slide-16 splat geometry is reused on slide 17: the warp and Stage
-# 1.5 clusters are remaps of OVALS_TOUCHING/OVALS_OUTER, not new
-# ODP-extracted sets.
 
-# Caption left-edge x positions on slide 17 (ODP caption frames
-# gr68-gr71), anchored LEFT so text does not run off the frame edge.
+
 CAPTION_WARP_LEFT = -6.618
 CAPTION_ONE_LEFT_17 = -3.470
 CAPTION_MID_LEFT = 0.424
 CAPTION_TWO_LEFT_17 = 4.029
-# Caption row top, lowered so the block clears the title.
+
 CAPTION_Y_17 = 2.55
-# Slide-17 captions run slightly smaller than slide 16's so the four
-# columns fit side by side.
+
+
 CAPTION_FONT_17 = 20
 
-# Rejection box on slide 18 (ODP slide 26, gr79): top edge level with
-# the diagram's lower splat row, arrows out of its top corners to the
-# left and right splat clusters.
+
 REJECTION_CENTER = (-1.992, -3.30, 0)
 REJECTION_SIZE = (6.106, 0.878)
 REJECTION_ARROWS = (
@@ -126,13 +100,11 @@ REJECTION_ARROWS = (
     ((0.953, -2.861, 0), (1.178, -1.092, 0)),
 )
 
-# The nine slide-16 splat specs, shared by the slide-17 warp cluster
-# and the Stage 1.5 cluster.
+
 _WARP_OVAL_SPECS = OVALS_TOUCHING + OVALS_OUTER
 
 
 def _caption(text: str, center: tuple[float, float, float]) -> Text:
-    """Build a caption with a bold stage heading."""
     heading = text.splitlines()[0]
     return Text(
         text,
@@ -149,12 +121,6 @@ def _caption_left(
     y: float,
     font_size: int = CAPTION_FONT_17,
 ) -> Text:
-    """Build a caption anchored by its left edge at *left_x*, row at *y*.
-
-    ODP caption frames give a left edge, not a center; anchoring LEFT
-    keeps the widest line inside the frame. Anchored by the top edge
-    so the caption's first line sits at *y* regardless of line count.
-    """
     heading = text.splitlines()[0]
     return Text(
         text,
@@ -168,12 +134,6 @@ def _caption_left(
 def _slide17_oval_center(
     center: tuple[float, float], anchor: tuple[float, float, float]
 ) -> tuple[float, float, float]:
-    """Map a slide-16 oval center into its slide-17 cluster position.
-
-    :param center: unshifted slide-16 oval center.
-    :param anchor: slide-17 cluster center (sub-tile or Stage 1.5).
-    :return: the remapped center, scaled to the slide-17 0.8 layout.
-    """
     return (
         anchor[0] + (center[0] - BIG_CENTER[0]) * 0.8,
         anchor[1] + (center[1] - BIG_CENTER[1]) * 0.8,
@@ -187,15 +147,6 @@ def _oval_hits_square(
     square_center: tuple[float, float, float],
     square_size: tuple[float, float],
 ) -> bool:
-    """True when the remapped oval shares any point with the square.
-
-    The oval is remapped into the cluster anchored at *anchor* (the
-    sub-tile or the Stage 1.5 cluster) and tested against the
-    *square_center*/*square_size* rectangle. The oval outline is tested
-    against the rectangle and the rectangle corners against the oval
-    outline, so an oval either crossing or swallowing the square both
-    count as intersecting.
-    """
     (cx, cy), width, height, rotation = spec
     px, py, _ = _slide17_oval_center((cx, cy), anchor)
     a = width * OVAL_SCALE * 0.8 / 2
@@ -223,9 +174,6 @@ def _oval_hits_square(
     return False
 
 
-# Indices into _WARP_OVAL_SPECS whose cluster remap never enters its
-# square: the sub-tile and Stage 1.5 clusters' rejected splats, tinted
-# orange when slide 18 reveals.
 _WARP_EXCLUDED = tuple(
     i
     for i, spec in enumerate(_WARP_OVAL_SPECS)
@@ -243,19 +191,13 @@ _STAGE15_EXCLUDED = tuple(
 
 
 class warp(Slide):
-    """Present the warp-level-culling pipeline, then its rejection."""
-
     def construct(self) -> None:
-        """Fade in slide 16, morph to slide 17, then reveal slide 18."""
         self.camera.background_color = PAPER
         foreground = INK
         background = PAPER
         blue = DIAGRAM_BLUE
         green = DIAGRAM_GREEN
 
-        # --- Display slide 16: the completed presentation-slide-9
-        # diagram, already fully formed (the audience has just seen it
-        # in the blend module) - fade it in briefly, do not re-animate.
         title = Text("Faster-GS's blend kernel", font_size=44, color=foreground)
         title.to_edge(UP, buff=0.5)
         number_16 = Text("16", font_size=28, color=foreground)
@@ -269,9 +211,6 @@ class warp(Slide):
         selection = _build_square(SEL_CENTER, SEL_SIDE, sharp_corners=(2, 3))
         selection.shift(UP * DIAGRAM_SHIFT)
         selection.set_z_index(1, family=True)
-
-        # All slide-16 mobjects are built before this single fade-in;
-        # the slide-17 morph below transforms the same variables.
 
         big_square = _build_square(BIG_CENTER, BIG_SIDE, sharp_corners=(0, 1))
         big_square.shift(UP * DIAGRAM_SHIFT)
@@ -302,10 +241,8 @@ class warp(Slide):
         ovals_outer.shift(UP * DIAGRAM_SHIFT)
         ovals_touching.set_z_index(-1, family=True)
         ovals_outer.set_z_index(-1, family=True)
-        # Flat view of the nine splat ovals, shared by the slide-17
-        # remap and the slide-18 rejection tint.
+
         warp_ovals = VGroup(*ovals_touching, *ovals_outer)
-        # (slide-16 mobjects built above; faded in below)
 
         shared = _build_cylinder(
             "Thread Block\nShared Memory",
@@ -334,7 +271,6 @@ class warp(Slide):
         )
         stage1.shift(UP * DIAGRAM_SHIFT)
         shared.set_z_index(2, family=True)
-        # (cylinders, arrow and captions built above)
 
         stage2 = _caption(
             "Stage 2:\nEach thread\nrenders 1 pixel\nusing fetched splats",
@@ -366,7 +302,7 @@ class warp(Slide):
         region.height = RIGHT_SQUARE_SIDE - 0.08
         region.move_to(RIGHT_SQUARE_CENTER)
         region.shift(UP * DIAGRAM_SHIFT)
-        # (stage-2 mobjects built above)
+
         self.play(
             FadeIn(
                 m.Group(
@@ -395,8 +331,6 @@ class warp(Slide):
         self.wait()
         self.next_slide()
 
-        # --- Display slide 17: transform in place. Common mobjects move
-        # to the compressed layout; the sub-tile and Stage 1.5 draw in.
         number_17 = Text("17", font_size=28, color=foreground)
         number_17.to_corner(DOWN + RIGHT, buff=0.35)
         warp_title = Text("Warp-level culling", font_size=44, color=foreground)
@@ -424,12 +358,9 @@ class warp(Slide):
             CAPTION_Y_17,
         )
 
-        # The tile square: the slide-16 big square, morphed in place;
-        # all four corners rounded.
         subtile = _build_square(SUBTILE_CENTER, SUBTILE_SIDE)
         subtile.set_z_index(1, family=True)
-        # The warp rectangle inside it, flush with the tile's right edge;
-        # sharp right corners where the connectors spring from.
+
         subtile_inner = _build_box(
             SUBTILE_INNER_CENTER,
             SUBTILE_INNER_SIZE[0],
@@ -437,9 +368,7 @@ class warp(Slide):
             sharp_corners=(2, 3),
         )
         subtile_inner.set_z_index(1, family=True)
-        # The slide-16 splat clusters, remapped to fill the warp
-        # square: same oval specs (same count, colors, rotations),
-        # shifted and shrunk so Transform carries them across.
+
         ovals_left_17 = VGroup(
             *(
                 oval.copy()
@@ -449,8 +378,7 @@ class warp(Slide):
             )
         )
         ovals_left_17.set_z_index(-1, family=True)
-        # Stage 1.5 cluster, remapped from the same slide-16 ovals
-        # around the Stage 1.5 square.
+
         ovals_right_17 = VGroup(
             *(
                 oval.copy()
@@ -481,9 +409,6 @@ class warp(Slide):
             color=foreground,
         )
 
-        # Stage 1.5 square: a sharp-cornered rectangle whose left edge
-        # meets the shared-memory lines and whose right edge feeds the
-        # rendered square.
         stage15_square = _build_box(
             STAGE15_SQUARE_CENTER,
             STAGE15_SQUARE_SIZE[0],
@@ -491,22 +416,17 @@ class warp(Slide):
             sharp_corners=(0, 1, 2, 3),
         )
         stage15_square.set_z_index(1, family=True)
-        # Rendered output square: the slide-16 right square, morphed
-        # in place and bordered around the photo.
+
         rendered_square = _build_square(
             RENDERED_SQUARE_CENTER, RENDERED_SQUARE_SIDE, sharp_corners=(0, 1)
         )
         rendered_square.set_z_index(1, family=True)
         region_17 = ImageMobject(str(ASSETS_DIR / "blend_region.png"))
-        # Square photo, centered in the rendered square with a small
-        # border margin.
+
         region_17.height = RENDERED_SQUARE_SIDE - 0.12
         region_17.move_to(RENDERED_SQUARE_CENTER)
         region_17.set_z_index(0, family=True)
-        # Connectors: two parallel lines spring from the warp's sharp
-        # right corners and run behind the shared-memory cylinder into
-        # the Stage 1.5 square; two diagonals then feed the rendered
-        # output square.
+
         inner_right = SUBTILE_INNER_CENTER[0] + SUBTILE_INNER_SIZE[0] / 2
         inner_top = SUBTILE_INNER_CENTER[1] + SUBTILE_INNER_SIZE[1] / 2
         inner_bottom = SUBTILE_INNER_CENTER[1] - SUBTILE_INNER_SIZE[1] / 2
@@ -534,13 +454,6 @@ class warp(Slide):
         )
         connectors.set_z_index(0, family=True)
 
-        # The photo, selection square and tile funnel do not exist on
-        # the warp slide. The big square morphs into the warp sub-tile
-        # (all four corners rounded), the ovals
-        # remap into it, and the slide-16 right square morphs into the
-        # bordered rendered square. The inscribed square becomes the
-        # sharp Stage 1.5 square; the Stage 1.5 caption and ovals
-        # draw in around it.
         self.play(
             FadeOut(tile),
             FadeOut(selection),
@@ -571,8 +484,6 @@ class warp(Slide):
         self.wait()
         self.next_slide()
 
-        # --- Display slide 18: rejection box and arrows over the
-        # restored pipeline.
         number_18 = Text("18", font_size=28, color=foreground)
         number_18.to_corner(DOWN + RIGHT, buff=0.35)
         rejection_box = Rectangle(
@@ -591,8 +502,7 @@ class warp(Slide):
             weight=BOLD,
         ).move_to(REJECTION_CENTER)
         rejection_text.set_z_index(12, family=True)
-        # Two arrows out of the box's top corners into the left and
-        # right splat clusters: the rejected splats' groups (ODP gr78).
+
         arrows = VGroup(
             *(
                 m.Arrow(
@@ -608,12 +518,7 @@ class warp(Slide):
             )
         )
         arrows.set_z_index(11, family=True)
-        # Morph the live slide number into "18" as one beat with the
-        # rejection reveal: number_16 is the corner mobject after the
-        # slide-16->17 morph, so Transform carries that single label
-        # over instead of stacking a second one. The ovals that never
-        # enter their cluster's square - the splats rejected from the
-        # sub-tile - tint orange in the same play.
+
         rejected_ovals = VGroup(
             *(oval for i, oval in enumerate(warp_ovals) if i in _WARP_EXCLUDED),
             *(oval for i, oval in enumerate(ovals_right_17) if i in _STAGE15_EXCLUDED),
@@ -628,7 +533,6 @@ class warp(Slide):
         self.wait()
         self.next_slide(auto_next=True)
 
-        # Hand off to the FLOP show on the same blank white frame.
         blank_card = Rectangle(
             width=config.frame_width + 0.1,
             height=config.frame_height + 0.1,

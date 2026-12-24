@@ -1,12 +1,3 @@
-"""Shared grouped-bar chart builder for the HPG 2026 presentation.
-
-``motivation`` and ``flops`` share this builder: one dataset per category,
-one bar per series inside each category group. The chart is split into
-separately animatable sub-groups - axes/gridlines, labels, bars and the
-legend - mirroring the phase order used by ``results.build_bar_chart``.
-The results builder is intentionally left unchanged (design D1).
-"""
-
 from __future__ import annotations
 
 from typing import NamedTuple
@@ -29,19 +20,13 @@ from wlceb3dgs_hpg2026_manim.reference_colors import (
 
 
 class GroupedChart(NamedTuple):
-    """One grouped-bar chart split into the sub-groups animated per phase."""
-
     axes: VGroup
-    """Axis lines, gridlines, tick marks, and x-ticks."""
 
     labels: VGroup
-    """Y-tick labels, category labels, axis labels, and the subtitle."""
 
     bars: VGroup
-    """All bars, grouped per category in series order."""
 
     legend: VGroup
-    """Series swatches and labels, drawn in the final phase."""
 
 
 def build_grouped_bar_chart(
@@ -58,26 +43,6 @@ def build_grouped_bar_chart(
     bar_width: float = 0.85,
     group_gap: float = 1.4,
 ) -> GroupedChart:
-    """Build one grouped-bar chart as separately animatable sub-groups.
-
-    The plot area's bottom-left corner sits at the origin: the x-axis runs
-    along +x, the y-axis along +y, bars grow up from the x-axis and the
-    category labels sit below it. Colors come from the shared reference
-    palette only.
-
-    :param datasets: category labels, in left-to-right order.
-    :param series: series labels, in legend order.
-    :param values: ``values[dataset][series]`` bar heights.
-    :param y_ticks: y-axis tick values, starting at 0.
-    :param series_colors: fill color per series.
-    :param y_label: text for the rotated y-axis label.
-    :param subtitle: chart subtitle centered above the plot, or empty.
-    :param plot_width: plot width in manim units.
-    :param plot_height: plot height in manim units.
-    :param bar_width: width of one bar.
-    :param group_gap: gap between adjacent dataset groups.
-    :return: the chart split into axes, labels, bars and legend.
-    """
     scale = plot_height / y_ticks[-1]
     group_width = len(series) * bar_width + (len(series) - 1) * 0.12
     pitch = group_width + group_gap

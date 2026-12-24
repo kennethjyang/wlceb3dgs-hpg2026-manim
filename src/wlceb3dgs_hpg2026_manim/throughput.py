@@ -1,10 +1,3 @@
-"""Peak-throughput slides for the HPG 2026 presentation.
-
-Slides 11 and 12 rebuild reference pages 14–16. The equation and its
-annotations remain on screen while the presenter moves from the profiling
-explanation to the two blend-kernel stages.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -59,10 +52,6 @@ RENDERED_SQUARE_SIDE = 0.94
 
 
 def _build_equation() -> SVGMobject:
-    """Compile the duration equation with Typst and import its vector artwork.
-
-    :return: the equation as a Manim SVG mobject.
-    """
     output = Path(config.media_dir) / "texts" / "throughput-duration.svg"
     output.parent.mkdir(parents=True, exist_ok=True)
     typst.compile(EQUATION_TYPST, output=output, format="svg")
@@ -70,14 +59,12 @@ def _build_equation() -> SVGMobject:
 
 
 def _slide_number(value: int) -> Text:
-    """Build a bottom-right presentation slide number."""
     number = Text(str(value), font_size=28, color=INK)
     number.to_corner(DOWN + RIGHT, buff=0.35)
     return number
 
 
 def _caption(text: str, center: tuple[float, float]) -> Text:
-    """Build a stage caption with a bold stage heading."""
     heading = text.splitlines()[0]
     return Text(
         text,
@@ -91,7 +78,6 @@ def _caption(text: str, center: tuple[float, float]) -> Text:
 def _annotation_arrow(
     start: tuple[float, float, float], end: tuple[float, float, float]
 ) -> Arrow:
-    """Build one blue annotation arrow."""
     return Arrow(
         start=start,
         end=end,
@@ -102,10 +88,7 @@ def _annotation_arrow(
 
 
 class throughput(Slide):
-    """Present the throughput equation and its two processing stages."""
-
     def construct(self) -> None:
-        """Build slide 11, then transform it into slide 12 on one click."""
         self.camera.background_color = PAPER
 
         title = Text(TITLE, font_size=44, color=INK).move_to((0, 2.95, 0))
@@ -215,9 +198,6 @@ class throughput(Slide):
         self.wait()
         self.next_slide(auto_next=True)
 
-        # Hand off to the motivation show on the same blank white frame:
-        # wipe to a full-frame paper card and auto-advance, so the cut
-        # into the chart is hidden.
         blank_card = Rectangle(
             width=config.frame_width + 0.1,
             height=config.frame_height + 0.1,

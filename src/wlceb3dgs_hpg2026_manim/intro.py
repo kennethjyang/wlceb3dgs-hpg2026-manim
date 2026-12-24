@@ -1,5 +1,3 @@
-"""Opening slides for the HPG 2026 presentation."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -27,12 +25,9 @@ ASSETS_DIR = REPO_ROOT / "assets"
 
 
 class intro(Slide):
-    """Present the title slide, its three-line follow-up, and a black transition."""
-
     flush_cache = True
 
     def construct(self) -> None:
-        """Build the opening slides and the black transition, wiping between them."""
         self.camera.background_color = PAPER
 
         title = VGroup(
@@ -82,19 +77,13 @@ class intro(Slide):
         )
         second_group = VGroup(second_lines, slide_number)
 
-        # manim-slides drops slide boundaries with no animations, so hold
-        # briefly to make the static title slide a real first slide.
         self.add(title_group)
         self.wait()
         self.next_slide()
         self.wipe(title_group, second_group, direction=LEFT)
-        # auto_next on the black slide: when its video ends the player
-        # hard-cuts to the agenda automatically, so the agenda text draws
-        # in without a key press.
+
         self.next_slide(auto_next=True)
-        # Full-frame black rectangle, slightly oversized so the frame-edge
-        # rasterization seam stays hidden. Wiping it in keeps the final
-        # frame fully black (design D1).
+
         black_slide = Rectangle(
             width=config.frame_width + 0.1,
             height=config.frame_height + 0.1,
