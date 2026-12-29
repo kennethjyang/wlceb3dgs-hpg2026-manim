@@ -48,9 +48,12 @@ class flops(Slide):
             bar_width=0.8,
             group_gap=1.3,
         )
+        body = VGroup(chart.axes, chart.bars)
+        body_midpoint_x = (body.get_left()[0] + body.get_right()[0]) / 2
         for part in chart:
-            part.shift((-2.0, -1.8, 0))
+            part.shift((-body_midpoint_x, 0, 0))
         chart_group = VGroup(*chart)
+        chart_group.shift((0, -0.5 - chart_group.get_center()[1], 0))
 
         title = Text(
             "Warp-level culling saves significant FLOPs",
@@ -67,7 +70,7 @@ class flops(Slide):
 
         self.play(FadeIn(chart.legend))
         self.wait()
-        self.next_slide(auto_next=True)
+        self.next_slide()
 
         white_card = Rectangle(
             width=m.config.frame_width + 0.1,
